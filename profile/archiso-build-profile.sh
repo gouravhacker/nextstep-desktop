@@ -120,8 +120,6 @@ install -Dm0644 "${SCRIPT_DIR}/zz-nextstep-cinnamon.gschema.override" \
   "${WORK_DIR}/airootfs/usr/share/glib-2.0/schemas/zz-nextstep-cinnamon.gschema.override"
 install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-desktop.png" \
   "${WORK_DIR}/airootfs/usr/share/backgrounds/nextstep/nextstep-desktop.png"
-install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-desktop.svg" \
-  "${WORK_DIR}/airootfs/usr/share/backgrounds/nextstep/nextstep-desktop.svg"
 install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-light-desktop.svg" \
   "${WORK_DIR}/airootfs/usr/share/backgrounds/nextstep/nextstep-light-desktop.svg"
 install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-glass-desktop.svg" \
