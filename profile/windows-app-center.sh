@@ -6,7 +6,15 @@ PREFIX_ROOT="${XDG_DATA_HOME:-${HOME}/.local/share}/nextstep-wine"
 mkdir -p "${PREFIX_ROOT}"
 
 open_terminal() {
-  gnome-terminal -- bash -lc "$1" >/dev/null 2>&1 &
+  local command="$1"
+  if command -v gnome-terminal >/dev/null 2>&1; then
+    gnome-terminal -- bash -lc "${command}" >/dev/null 2>&1 &
+  elif command -v xterm >/dev/null 2>&1; then
+    xterm -e bash -lc "${command}" >/dev/null 2>&1 &
+  else
+    zenity --error --title="${TITLE}" --text="No supported terminal application is installed."
+    return 1
+  fi
 }
 
 ensure_runtime() {

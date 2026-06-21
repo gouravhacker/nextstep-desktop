@@ -144,13 +144,10 @@ close_install_mapper() {
 }
 
 cleanup_mounts() {
-  (
-    set +e
-    trap - ERR
-    unmount_install_tree
-    close_install_mapper
-    exit 0
-  )
+  set +e
+  trap - ERR
+  unmount_install_tree
+  close_install_mapper
 }
 
 restore_efi_backups() {
@@ -310,6 +307,8 @@ INSTALL_SOURCE="$(read_json_default install_source auto)"
 DISK="$(read_json_default disk "")"
 ROOT_PART="$(read_json_default root_partition "")"
 EFI_PART="$(read_json_default efi_partition "")"
+WINDOWS_PART="$(read_json_default windows_partition "")"
+NEXTSTEP_SIZE_GB="$(read_json_default nextstep_size_gb 0)"
 USERNAME="$(read_json_default username "")"
 FULL_NAME="$(read_json_default full_name "")"
 HOSTNAME="$(read_json_default hostname "")"
@@ -319,7 +318,7 @@ TIMEZONE="$(read_json_default timezone UTC)"
 ENCRYPT="$(read_json_default encrypt True)"
 SECURE_BOOT="$(read_json_default secure_boot False)"
 
-[[ "${INSTALL_MODE}" == "erase" || "${INSTALL_MODE}" == "manual" ]] ||
+[[ "${INSTALL_MODE}" == "erase" || "${INSTALL_MODE}" == "manual" || "${INSTALL_MODE}" == "auto_dual" ]] ||
   fail "the installation mode is invalid"
 [[ "${INSTALL_SOURCE}" == "auto" || "${INSTALL_SOURCE}" == "online" ||
   "${INSTALL_SOURCE}" == "offline" ]] || fail "the installer source is invalid"
@@ -400,6 +399,85 @@ if [[ "${INSTALL_MODE}" == "erase" ]]; then
   fi
   partprobe "${DISK}"
   udevadm settle
+elif [[ "${INSTALL_MODE}" == "auto_dual" ]]; then
+  [[ -b "${WINDOWS_PART}" ]] || fail "the selected Windows partition is unavailable"
+  [[ "$(lsblk -ndo FSTYPE "${WINDOWS_PART}" | tr '[:upper:]' '[:lower:]')" == "ntfs" ]] ||
+    fail "the selected Windows partition does not use the NTFS filesystem"
+  DISK="$(parent_disk "${WINDOWS_PART}")" ||
+    fail "the parent disk for the Windows partition was not found"
+  [[ -z "${LIVE_PARENT}" || "${DISK}" != "${LIVE_PARENT}" ]] ||
+    fail "the live USB cannot be selected"
+  DISK_NAME="$(basename "${DISK}")"
+  [[ ! "${DISK_NAME}" =~ ^(zram|loop|ram|sr|fd) ]] ||
+    fail "virtual memory, loop, and optical devices cannot be installation targets"
+
+  PART_NUM="$(lsblk -ndo PARTN "${WINDOWS_PART}")"
+  [[ -n "${PART_NUM}" ]] || fail "could not determine partition number for ${WINDOWS_PART}"
+
+  PARTITION_TABLE="$(lsblk -ndo PTTYPE "${DISK}" | head -n1)"
+  [[ "${PARTITION_TABLE}" == "gpt" ]] || fail "automatic alongside installation is only supported on GPT disks"
+
+  current_win_size_bytes="$(blockdev --getsize64 "${WINDOWS_PART}")"
+  carve_bytes=$((NEXTSTEP_SIZE_GB * 1024 * 1024 * 1024))
+  new_win_size_bytes=$((current_win_size_bytes - carve_bytes))
+
+  [[ "${carve_bytes}" -ge 42949672960 ]] || fail "NextStep space must be at least 40 GB"
+  [[ "${new_win_size_bytes}" -ge 21474836480 ]] || fail "Windows partition would be left with less than 20 GB"
+
+  if [[ "${BIOS_MODE}" -eq 0 && -z "${EFI_PART}" ]]; then
+    EFI_PART="$(lsblk -npo PATH,PARTTYPE "${DISK}" | grep -i "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" | head -n1 | awk '{print $1}')"
+    if [[ -z "${EFI_PART}" ]]; then
+      EFI_PART="$(lsblk -npo PATH,FSTYPE,PARTLABEL "${DISK}" | grep -E -i 'vfat|fat32' | grep -i 'efi' | head -n1 | awk '{print $1}')"
+    fi
+    [[ -n "${EFI_PART}" ]] || fail "could not locate the EFI System Partition on ${DISK}"
+  fi
+
+  select_install_source
+  swapoff -a || true
+  ensure_install_resources_available
+  unmount_device "${WINDOWS_PART}"
+  [[ -n "${EFI_PART}" ]] && unmount_device "${EFI_PART}"
+
+  progress 3 "Resizing NTFS filesystem on ${WINDOWS_PART}"
+  if ! yes y | ntfsresize -f -s "${new_win_size_bytes}" "${WINDOWS_PART}"; then
+    fail "could not shrink the Windows NTFS filesystem"
+  fi
+
+  progress 4 "Shrinking partition and creating NextStep volume on ${DISK}"
+  START_SECTOR="$(sgdisk -i "${PART_NUM}" "${DISK}" | grep "First sector:" | awk '{print $3}')"
+  [[ -n "${START_SECTOR}" ]] || fail "could not determine start sector of ${WINDOWS_PART}"
+
+  sector_size="$(blockdev --getss "${DISK}")"
+  [[ -n "${sector_size}" && "${sector_size}" -gt 0 ]] || sector_size=512
+
+  new_win_size_sectors=$((new_win_size_bytes / sector_size))
+  NEW_END_SECTOR=$((START_SECTOR + new_win_size_sectors - 1))
+
+  if ! sgdisk -d "${PART_NUM}" \
+              -n "${PART_NUM}:${START_SECTOR}:${NEW_END_SECTOR}" \
+              -t "${PART_NUM}:0700" \
+              -c "${PART_NUM}:Windows" \
+              -n 0:$((NEW_END_SECTOR + 1)):0 \
+              -t 0:8300 \
+              -c 0:"NextStep-Install-ROOT" \
+              "${DISK}"; then
+    fail "failed to resize partitions using sgdisk"
+  fi
+
+  partprobe "${DISK}"
+  udevadm settle
+
+  ROOT_PART="$(lsblk -npo PATH,PARTLABEL "${DISK}" | grep -i "NextStep-Install-ROOT" | head -n1 | awk '{print $1}')"
+  [[ -b "${ROOT_PART}" ]] || fail "could not locate the new NextStep partition"
+
+  NEW_PART_NUM="$(lsblk -ndo PARTN "${ROOT_PART}")"
+  [[ -n "${NEW_PART_NUM}" ]] || fail "could not determine partition number of new NextStep partition"
+
+  sgdisk -c "${NEW_PART_NUM}:NextStep Desktop" "${DISK}"
+  partprobe "${DISK}"
+  udevadm settle
+
+  FORMAT_EFI=0
 else
   progress 3 "Validating the selected partitions"
   [[ -b "${ROOT_PART}" ]] || fail "the selected root partition is unavailable"

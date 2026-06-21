@@ -14,23 +14,30 @@ Recommended Windows preparation:
 
 Installer choices:
 
-- Choose "Install alongside Windows (dual boot)".
-- Open the partition editor.
-- Create one Linux partition in the free space.
-- Select that partition as the NextStep root partition.
-- Select the existing EFI System Partition.
+Option A: Automatic alongside Windows (Recommended)
+- Choose "Install alongside Windows (automatic)".
+- Select the detected Windows partition.
+- Use the slider to allocate space for NextStep (minimum 40 GB, Windows requires 20 GB remaining).
+- NextStep will automatically resize the Windows partition and create a new partition for itself.
+
+Option B: Advanced (Manual partitioning)
+- Choose "Advanced - choose an existing partition manually".
+- Use the Partition Editor (GParted) to manually resize and prepare partitions.
+- Select the prepared root partition and the existing EFI System Partition.
 
 What the installer does:
 
-- Formats only the selected NextStep root partition.
+- Resizes the Windows NTFS partition safely if using Automatic mode.
+- Formats only the NextStep root partition.
 - Reuses the EFI System Partition without formatting it.
 - Preserves Windows Boot Manager files.
-- Enables GRUB operating-system detection so Windows can appear in the boot menu.
+- Automatically sets up a boot menu (systemd-boot or GRUB) to let you choose between NextStep and Windows on startup.
 
 What the installer does not do:
 
-- It does not shrink Windows automatically.
-- It does not format the Windows partition.
-- It does not remove the existing EFI boot files.
+- It does not format or erase the Windows partition.
+- It does not delete Windows files or the Windows bootloader.
+- It does not remove existing EFI boot files for other operating systems.
 
-Stop before installing if the selected root partition contains personal files.
+Safety Warning:
+Back up your important files before performing partition resizing or installation.

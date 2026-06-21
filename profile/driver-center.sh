@@ -5,7 +5,15 @@ TITLE="Hardware Drivers"
 GPU_INFO="$(lspci -nnk 2>/dev/null | grep -EA3 'VGA|3D|Display' || true)"
 
 open_terminal() {
-  gnome-terminal -- bash -lc "$1" >/dev/null 2>&1 &
+  local command="$1"
+  if command -v gnome-terminal >/dev/null 2>&1; then
+    gnome-terminal -- bash -lc "${command}" >/dev/null 2>&1 &
+  elif command -v xterm >/dev/null 2>&1; then
+    xterm -e bash -lc "${command}" >/dev/null 2>&1 &
+  else
+    zenity --error --title="${TITLE}" --text="No supported terminal application is installed."
+    return 1
+  fi
 }
 
 SUMMARY="${GPU_INFO:-No display adapter was detected.}"

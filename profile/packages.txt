@@ -124,6 +124,7 @@ iwd
 bluez
 bluez-utils
 ntfs-3g
+ntfsprogs
 exfatprogs
 gvfs
 udisks2

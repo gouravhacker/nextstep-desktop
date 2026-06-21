@@ -44,6 +44,11 @@ set_if_available org.cinnamon.theme name "'WhiteSur-Light'"
 set_if_available org.cinnamon.desktop.wm.preferences theme "'WhiteSur-Light'"
 set_if_available org.cinnamon.desktop.background picture-uri "'file:///usr/share/backgrounds/nextstep/nextstep-glass-desktop.svg'"
 set_if_available org.cinnamon.desktop.background picture-options "'zoom'"
+set_if_available org.cinnamon panels-enabled "['1:0:top']"
+set_if_available org.cinnamon panels-height "['1:28']"
+set_if_available org.cinnamon hotcorner-layout "['scale:true:0', 'none:false:0', 'none:false:0', 'desktop:true:0']"
+set_if_available org.cinnamon.desktop.wm.preferences button-layout "'close,minimize,maximize:'"
+
 
 if command -v zenity >/dev/null 2>&1; then
   if zenity --question \
