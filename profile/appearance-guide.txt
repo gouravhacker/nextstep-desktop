@@ -1,0 +1,24 @@
+NextStep glass appearance target
+================================
+
+Design direction:
+
+- Glossy, bright, macOS-inspired visual language
+- Original NextStep branding and assets
+- White glass cards over blue, pink, and warm light gradients
+- Large rounded widgets for Control Center, live activities, search, and app groups
+- Bottom dock with icon zoom and autohide
+- Light wallpaper by default
+- Smooth but predictable animations
+
+Motion defaults:
+
+- Window open: scale animation
+- Window close: fade animation
+- Minimize: traditional dock-style motion
+- Effect speed: medium-smooth
+- Desktop vfade: enabled
+- Dock zoom: enabled at 120 percent
+
+Do not copy Apple system icons, logos, or protected artwork directly. Keep the
+layout inspiration, but use original NextStep icons, colors, and labels.

@@ -1,0 +1,36 @@
+NextStep dual boot installation
+================================
+
+Use this mode when Windows, another Linux system, or existing data partitions
+must stay on the computer.
+
+Recommended Windows preparation:
+
+1. Back up important files.
+2. In Windows, turn off Fast Startup.
+3. If BitLocker is enabled, suspend it before resizing partitions.
+4. Open Disk Management and shrink the Windows partition.
+5. Leave at least 40 GB free for NextStep.
+
+Installer choices:
+
+- Choose "Install alongside Windows (dual boot)".
+- Open the partition editor.
+- Create one Linux partition in the free space.
+- Select that partition as the NextStep root partition.
+- Select the existing EFI System Partition.
+
+What the installer does:
+
+- Formats only the selected NextStep root partition.
+- Reuses the EFI System Partition without formatting it.
+- Preserves Windows Boot Manager files.
+- Enables GRUB operating-system detection so Windows can appear in the boot menu.
+
+What the installer does not do:
+
+- It does not shrink Windows automatically.
+- It does not format the Windows partition.
+- It does not remove the existing EFI boot files.
+
+Stop before installing if the selected root partition contains personal files.

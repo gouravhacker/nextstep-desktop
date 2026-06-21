@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.71.2"
+  },
+  "ReportID": "019ee98b-5587-7b51-952a-2c97f917a917",
+  "CreatedAt": "2026-06-21T15:08:03.2717417+05:30",
+  "ArtifactName": "F:/iso-work/nextstep-desktop-github",
+  "ArtifactType": "filesystem"
+}

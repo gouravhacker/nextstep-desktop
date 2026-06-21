@@ -1,0 +1,179 @@
+Requirements audit
+==================
+
+1. First boot experience
+Implemented:
+- NetworkManager is available before installation.
+- A custom graphical installer performs storage selection, account creation,
+  timezone setup, encryption, Secure Boot preparation, and deployment.
+- Repository connectivity is verified before any selected disk is erased.
+- Clean whole-disk and existing-partition installations are supported.
+- The root account is locked; the owner account receives authenticated sudo.
+- A one-time welcome appears after the first Cinnamon login.
+- Later logins do not run the welcome.
+- Final unmount and encrypted-mapper cleanup retries transient busy states on
+  physical hardware and does not turn a completed deployment into a false
+  line-number failure.
+
+Boundary:
+- Manual mode formats the selected root partition and preserves the selected
+  EFI System Partition. Partition resizing is delegated to GParted.
+
+2. Preloaded drivers
+Implemented:
+- linux-firmware, Intel/AMD microcode, Mesa, Vulkan, VA-API, libinput,
+  NetworkManager/IWD, Bluetooth, PipeWire, SOF audio firmware, UCM profiles,
+  power profiles, switchable graphics, and firmware update tooling.
+- Hardware profiling installs safe Intel/AMD/Nouveau userspace drivers.
+
+Boundary:
+- Proprietary NVIDIA is optional because one package cannot safely support every
+  NVIDIA generation. Vendor-specific fan control is not applied generically.
+
+3. Lightweight defaults
+Implemented:
+- Nemo, Cinnamon Settings, Firefox, Xviewer, GNOME Terminal, Xed, and Xreader.
+- Office, gaming, Windows compatibility, Android, printing, sharing, backup,
+  remote desktop, and Flatpak support are preinstalled as requested.
+- Creator, developer, virtualization, malware-scanning, and proprietary NVIDIA
+  bundles remain optional.
+
+4. Smart background task control
+Implemented:
+- Background update downloads require AC power.
+- Update downloads run with idle I/O, high nice value, and low CPU/I/O weight.
+- Automatic installation is not performed during active work.
+- Interactive user sessions receive higher CPU and I/O weight.
+- PipeWire can obtain policy-controlled real-time priority through RealtimeKit.
+- Optional scx_lavd scheduling is supervised by systemd and falls back to the
+  Linux scheduler automatically if the userspace scheduler stops.
+
+5. Unified design
+Implemented:
+- Sweet-Dark, BeautyLine/Papirus, Sweet cursors, Noto Sans, Cinnamon/Muffin,
+  consistent animation and sound defaults, and matching LightDM styling.
+- The desktop provides launchers for Applications, Files, Firefox, App Store,
+  Control Center, Windows Apps, and Hardware Drivers.
+- Computer, Home, Trash, and connected-volume desktop icons are enabled.
+- The bottom panel favorites expose the main programs without menu hunting.
+
+Boundary:
+- Third-party apps can still ship their own toolkit or styling.
+
+6. Fast sleep and wake
+Implemented:
+- systemd suspend policy, NetworkManager fast autoconnect, IWD backend, and
+  NetworkManager-wait-online disabled for non-blocking boot.
+
+Boundary:
+- Sub-second wake and absence of black-screen delays depend on firmware, GPU,
+  kernel, monitor, dock, and vendor drivers and cannot be guaranteed.
+
+7. Better updates
+Implemented:
+- Downloads occur in the background without installation.
+- Manual installation uses normal Pacman.
+- Btrfs systems receive Snapper pre/post package transaction snapshots through
+  snap-pac, plus an explicit pre-update snapshot.
+- Snapper cleanup is enabled.
+
+Boundary:
+- Rollback requires a Btrfs installation and a valid Snapper root configuration.
+
+8. Hardware profiles
+Implemented:
+- Detects CPU vendor, GPU vendor, RAM amount, and laptop battery presence.
+- Selects safe graphics packages, power mode, Intel thermald, hybrid graphics,
+  and reduced effects on systems with less than 4 GiB RAM.
+
+Boundary:
+- Refresh rate and fan curves are not changed blindly because unsafe values can
+  damage usability or thermal behavior.
+
+9. Polished sounds and feedback
+Implemented:
+- Freedesktop sound theme, volume feedback, Cinnamon brightness/volume OSD, and
+  immediate compositor/menu feedback.
+
+Boundary:
+- Generic PCs usually have no standardized haptic actuator API.
+
+10. Overall goal
+Implemented in the build profile:
+- Broad open driver support, controlled services, consistent
+  Cinnamon GUI, smooth gestures, security hardening, and rollback-aware updates.
+- Android applications run through a host-kernel Waydroid container rather than
+  CPU virtualization, with nested Wayland support for Cinnamon/X11.
+
+Windows installer workflow
+--------------------------
+Implemented with original Linux code:
+- Welcome, storage, timezone, account, deployment, hardware profile, and
+  first-login stages. The active installer is graphical and does not open a
+  command window.
+
+Not included:
+- Microsoft setup binaries, Windows components, branding, activation, or
+  proprietary features. Open equivalents are used where practical.
+
+Windows-inspired feature coverage
+----------------------------------
+- Start/search, task switching, workspaces, snapping, notification controls,
+  night light, projection, display scaling, shortcuts, and accessibility use
+  Cinnamon's native implementations.
+- Optional open equivalents cover clipboard history, phone integration, Task
+  Manager, storage analysis, File History-style backups, restore points,
+  malware scanning, application store, Wine, KVM virtual machines, remote
+  desktop, gaming tools, printing/scanning, and network sharing.
+- Microsoft-only services such as Active Directory cloud management, Microsoft
+  Store licensing, Windows Hello cloud attestation, DirectX kernel components,
+  Xbox services, OneDrive internals, and proprietary codecs are not copied.
+
+Final verification still required on target hardware:
+- Suspend/resume timing
+- Wi-Fi reconnect timing
+- GPU acceleration and refresh rate
+- Touchpad gesture quality
+- Audio device routing
+- Firmware-specific power and thermal behavior
+
+Physical installation media
+---------------------------
+- The recommended modern-PC release is UEFI-only with systemd-boot and no
+  Syslinux payload. This removes Rufus's Syslinux-version download prompt.
+- The legacy BIOS/UEFI release is maintained separately for machines without
+  UEFI firmware support.
+- The installer cleanup regression test holds a nested install mount busy,
+  verifies retry plus lazy-detach behavior, and confirms successful completion.
+
+Gaming performance profile
+--------------------------
+- Linux ZEN, GameMode, Vulkan, fast lz4 zram, large shader caches, expanded
+  memory-map limits, scheduler autogrouping, and low-weight background slices
+  are included in the base profile.
+- RealtimeKit is included for bounded low-latency audio scheduling. An optional
+  scx_lavd mode targets interactive and gaming tail latency without replacing
+  the reliable Linux ZEN default.
+- Fullscreen applications may bypass Cinnamon's compositor to reduce latency.
+- Gaming Mode selects the performance power profile, removes animation overhead,
+  and temporarily pauses update, trim, and snapshot-cleanup timers.
+- Gaming Mode restores the prior power profile, desktop settings, and only the
+  timers that were active before gaming began.
+- Steam, Gamescope, MangoHud, and GameMode are preinstalled.
+- Firewall, AppArmor, audit, encryption support, and integrity protections are
+  not disabled for gaming.
+
+Windows application and driver compatibility
+--------------------------------------------
+- A graphical Windows Apps center accepts EXE/MSI installers, creates a separate
+  Wine prefix for each installer, and configures DXVK/VKD3D through Winetricks.
+- Wine Staging, Wine Mono/Gecko, Lutris, Protontricks, 32-bit audio libraries,
+  and Direct3D-to-Vulkan support are preinstalled.
+- A Hardware Drivers center detects Intel, AMD, or NVIDIA graphics, installs the
+  corresponding native Linux graphics stack, exposes diagnostics, and supports
+  firmware updates through fwupd.
+- Windows kernel drivers, SYS files, Microsoft Store/UWP packages, kernel
+  anti-cheat, low-level antivirus, and hardware flashing tools cannot run
+  through Wine. A Windows virtual machine or native Linux driver is required.
+- Running an untrusted Windows executable remains unsafe because Wine programs
+  can access files owned by the user.

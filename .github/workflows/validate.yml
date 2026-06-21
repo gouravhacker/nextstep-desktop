@@ -1,0 +1,39 @@
+name: Validate source
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install validation tools
+        run: pacman -Syu --noconfirm git shellcheck python glib2
+
+      - uses: actions/checkout@v4
+
+      - name: Validate shell syntax
+        run: |
+          for script in profile/*.sh scripts/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Run ShellCheck
+        run: shellcheck profile/*.sh scripts/*.sh
+
+      - name: Compile Python
+        run: python -m py_compile profile/nextstep-setup.py
+
+      - name: Validate Cinnamon schema override
+        run: |
+          temp="$(mktemp -d)"
+          cp /usr/share/glib-2.0/schemas/*.xml "$temp/"
+          cp profile/zz-nextstep-cinnamon.gschema.override "$temp/"
+          glib-compile-schemas --strict --dry-run "$temp"

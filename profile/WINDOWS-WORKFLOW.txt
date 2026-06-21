@@ -1,0 +1,34 @@
+Windows 11 workflow study
+=========================
+
+Source inspected:
+  Win11_25H2_English_x64_v2.iso
+
+Workflow patterns reproduced with original Linux code
+-----------------------------------------------------
+- Clear welcome and readiness check
+- Language and keyboard confirmation
+- Network connection before deployment
+- Guided disk, encryption, account, timezone, and desktop setup
+- Progress-oriented installation
+- One-time first-login welcome
+- Automatic driver and hardware-profile application
+
+Not copied
+----------
+- Microsoft binaries, boot environment, WIM images, setup executables, fonts,
+  artwork, sounds, trademarks, activation, services, APIs, or proprietary apps.
+- Windows kernel or system components.
+
+Feature equivalents
+-------------------
+- NTFS/exFAT access
+- SMB networking as an optional bundle
+- Wine compatibility as an optional bundle
+- Btrfs rollback and atomic-style package snapshots
+- Secure Boot tooling, TPM2 tooling, LUKS2 encryption
+- Android applications through Waydroid containers
+
+No Linux distribution can truthfully include "all Windows features" without
+running or licensing Windows. This project implements open equivalents where
+they are technically appropriate.

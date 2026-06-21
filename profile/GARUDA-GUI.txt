@@ -1,0 +1,43 @@
+Garuda Cinnamon GUI import
+==========================
+
+Source supplied by the owner:
+  garuda-cinnamon-linux-zen-260309.iso
+
+Imported design layer
+---------------------
+- Cinnamon desktop and Muffin compositor
+- Nemo file manager
+- Sweet-Dark GTK/Cinnamon theme
+- BeautyLine and Papirus icon choices
+- Sweet/Warbird cursor choices
+- Garuda Cinnamon panel, menu, touchpad, and desktop defaults
+- Garuda wallpapers and selected visual assets
+
+The Linux build script reads the supplied Garuda ISO, extracts only its desktop
+SquashFS layer, and copies the selected configuration/assets into the Arch
+profile. It does not replace the Arch kernel, security model, boot chain, or
+package manager with Garuda's base system.
+
+Responsiveness implementation
+-----------------------------
+- GPU compositing: Muffin remains composited with VSync-friendly fullscreen
+  behavior. Mesa, Vulkan, VA-API, and common Intel/AMD/Nouveau drivers ship.
+- Input: libinput defaults, fast keyboard repeat, natural two-finger scrolling,
+  touchpad gestures, and an 80 ms Alt-Tab delay.
+- Animations: Cinnamon's supported fade/traditional effects run at its fast
+  speed setting with predictable panel delays.
+- Memory: zram, bounded dirty writeback, thumbnail limits, systemd-oomd.
+- Scheduling: interactive user slices receive more CPU/I/O weight; background
+  slices receive less.
+- Feedback: launch/menu transitions remain enabled and application loading is
+  handled progressively by the applications themselves.
+
+Honest limitations
+------------------
+- Cinnamon does not expose true spring-physics constants for window animations.
+- Kernel/libinput provide acceleration and event coalescing, but not Apple's
+  private predictive pointer implementation.
+- Loading skeletons and progressive rendering must be implemented by each app.
+- Exact hardware integration depends on GPU, display, touchpad, firmware, and
+  vendor driver quality.

@@ -1,0 +1,43 @@
+name: Hardware compatibility report
+description: Report working or broken behavior on a physical computer
+title: "[Hardware]: "
+labels: ["hardware"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Computer or motherboard model
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version and boot mode
+      placeholder: UEFI version, Secure Boot state
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Main hardware
+      description: CPU, GPU, storage, Wi-Fi, Bluetooth, audio, and touchpad.
+    validations:
+      required: true
+  - type: checkboxes
+    id: status
+    attributes:
+      label: Tested functions
+      options:
+        - label: UEFI USB boot
+        - label: Graphics acceleration
+        - label: Wi-Fi and Bluetooth
+        - label: Audio
+        - label: Suspend and resume
+        - label: Touchpad or mouse
+        - label: Installation and first boot
+  - type: textarea
+    id: notes
+    attributes:
+      label: Results and workarounds
+    validations:
+      required: true

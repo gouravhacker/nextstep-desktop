@@ -1,0 +1,57 @@
+Tuning notes
+============
+
+Kernel
+------
+Use Linux ZEN for the full installed workstation. It is still Linux, not XNU,
+but it is tuned for desktop responsiveness and ships in the official Arch
+repositories.
+
+Boot parameters worth testing:
+- preempt=full
+- threadirqs
+- loglevel=3
+
+Avoid disabling CPU/security mitigations by default. Responsiveness should not
+come from silently reducing security.
+
+Memory
+------
+zram reduces UI stalls when many apps are open. This profile uses fast lz4
+compression and caps zram at one third of RAM or 8 GiB, whichever is smaller.
+
+Desktop
+-------
+Cinnamon with Muffin provides the consistent, familiar desktop selected from
+the supplied Garuda Cinnamon ISO. Muffin handles GPU compositing, while Cage
+provides nested Wayland support for the Android application container when the
+main desktop session uses X11.
+
+GTK chooses its renderer automatically. A global renderer override is avoided
+because supported backends and the best choice vary by GTK and GPU driver.
+
+Scheduling
+----------
+Linux ZEN is the default. The Control Center can optionally install and enable
+scx_lavd, a sched_ext latency-aware scheduler aimed at interactive and gaming
+workloads. It runs under systemd supervision; stopping or failing the service
+returns the kernel to its standard fair scheduler.
+
+RealtimeKit is preinstalled so PipeWire can request bounded real-time priority
+through the normal policy service instead of relying on unrestricted tuning.
+
+Compatibility
+-------------
+Wine/Winetricks and Lutris handle many Windows programs. Bottles remains an
+optional Flatpak for users who prefer its managed-prefix interface.
+
+Productivity defaults
+---------------------
+Use the Cinnamon menu and search as the center of the workflow:
+- launch apps
+- search files
+- calculate
+- switch windows
+- run shell commands
+
+Use Flatpak for large third-party GUI apps and Pacman for system packages.

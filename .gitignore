@@ -1,0 +1,26 @@
+# Build output
+work/
+out/
+*.iso
+*.iso.part*
+*.img
+*.qcow2
+*.vdi
+*.vmdk
+
+# Runtime and editor files
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Credentials and signing material
+*.key
+*.pem
+*.p12
+*.pfx
+secureboot-keys/

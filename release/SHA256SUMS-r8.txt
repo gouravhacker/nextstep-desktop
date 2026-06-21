@@ -1,0 +1,6 @@
+06f34769b3ab7920cb5186a3e713e5ae08b187ebcef351233da6e65fa351f3df  NextStep-Desktop-2026.06.15-r8-UEFI-x86_64.iso.part01
+237680d3dbc426c1495c0989ea8021147948c7cde98a4f564d6d93d9d014eccf  NextStep-Desktop-2026.06.15-r8-UEFI-x86_64.iso.part02
+bd2593fccf9f4bdd8d08bccae7ee589a7408fe3b7cee67f904f77bfa7143cbdd  NextStep-Desktop-2026.06.15-r8-UEFI-x86_64.iso.part03
+7a35d34b73d971eeecf85c703101974d05f56063a4481071ff65c87565de64a6  reassemble-nextstep.ps1
+48b5432e7a1abea5c8b826c56f78232b7b0f3d0aacf4d4a834878ebf82e9546d  reassemble-nextstep.sh
+ae357550b3f6c7b637c687ae34d4e75d51b4ae8b86f6c11de2cae1c18cc61df5  NextStep-Desktop-2026.06.15-r8-UEFI-x86_64.iso

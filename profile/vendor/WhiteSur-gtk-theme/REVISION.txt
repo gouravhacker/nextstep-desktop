@@ -1,0 +1,9 @@
+Upstream: https://github.com/vinceliuice/WhiteSur-gtk-theme
+Revision: a83f467e4c16b1ed1c960f3d89e2472d9639477c
+Revision date: 2026-05-25
+
+WhiteSur-Light.tar.xz SHA-256:
+2635570e218afab2d34b0663287054f7b995b9f7f810e97410dcad389987d5ba
+
+WhiteSur-Dark.tar.xz SHA-256:
+98ac7545ec5290b718875fdfbdd7f0f6b88126103d1eec259ec9fbf80be7b75f

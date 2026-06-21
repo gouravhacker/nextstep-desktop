@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible NextStep Desktop problem
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Remove passwords, serial numbers, account names, and private data from logs.
+  - type: input
+    id: version
+    attributes:
+      label: Release version
+      placeholder: v2026.06.15-r8
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did it happen?
+      options:
+        - Live desktop
+        - Installer
+        - First boot
+        - Installed desktop
+        - Update
+        - Application compatibility
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include exact steps, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware
+      description: CPU, GPU, storage controller, Wi-Fi chipset, RAM, and firmware version.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I verified the downloaded ISO checksum.
+          required: true
+        - label: I removed private information from this report.
+          required: true

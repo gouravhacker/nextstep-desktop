@@ -1,0 +1,53 @@
+NextStep Arch security model
+============================
+
+Threats covered by the profile
+------------------------------
+- Network probing: firewalld defaults to a non-trusting public zone.
+- Exploit containment: AppArmor, Landlock, seccomp, Bubblewrap, and Flatpak.
+- Kernel information leaks: restricted kernel pointers, logs, BPF, and perf.
+- Persistence and forensics leakage: persistent core dumps are disabled.
+- Credential attacks: root SSH login and SSH password login are disabled.
+- Package vulnerabilities: arch-audit is installed for vulnerability checks.
+- Lost or stolen device: LUKS2 encryption protects the installed system volume.
+- Boot tampering: the installer can create owner keys, build a unified kernel
+  image, sign the boot chain, and retain Microsoft firmware keys.
+- Malicious USB devices: USBGuard is prepared, but requires owner review.
+- Recovery: Borg and Restic are included for encrypted, versioned backups.
+
+Required high-security installation choices
+-------------------------------------------
+1. Use UEFI mode.
+2. Use LUKS2 encryption with a strong disk passphrase that differs from the
+   account password.
+3. Enable "Prepare owner-controlled Secure Boot keys" in the installer.
+4. For automatic enrollment, place firmware in Secure Boot Setup Mode before
+   installation. Otherwise import NextStep-db.cer from the EFI partition in the
+   firmware key-management screen, then enable Secure Boot.
+5. Bind LUKS unlock to TPM2 only after Secure Boot is verified; retain a strong
+   recovery passphrase in an offline location.
+6. Apply all firmware updates with fwupd where the hardware supports it.
+7. Review the generated USBGuard policy, then enable usbguard.service.
+8. Configure encrypted backups before storing important data.
+
+Security versus compatibility
+------------------------------
+- SSH password login is disabled. Use public keys if SSH is enabled.
+- SSH forwarding and tunneling are disabled by default.
+- Core dumps are disabled, which reduces post-crash debugging information.
+- ptrace restrictions may affect some debuggers across unrelated processes.
+- Rare network protocols DCCP, RDS, and TIPC are disabled.
+- A generic ISO cannot already possess or enroll a key unique to a machine.
+  NextStep therefore creates the owner key on the installed computer. Automatic
+  enrollment occurs only when firmware explicitly reports Setup Mode.
+
+Verification commands
+---------------------
+aa-status
+firewall-cmd --state
+auditctl -s
+arch-audit
+bootctl
+sbctl status
+sudo nextstep-secure-boot status
+systemd-analyze security
