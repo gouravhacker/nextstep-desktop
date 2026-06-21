@@ -188,3 +188,7 @@ unzip
 zip
 man-db
 man-pages
+fastfetch
+btop
+albert
+

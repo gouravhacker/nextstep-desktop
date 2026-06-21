@@ -214,6 +214,40 @@ Terminal=false
 NoDisplay=true
 EOF
 
+echo "==> Configuring system-wide fastfetch and shell integration"
+install -Dm0644 "${SCRIPT_DIR}/assets/fastfetch-config.jsonc" \
+  /etc/fastfetch/config.jsonc
+if ! grep -q "fastfetch" /etc/bash.bashrc 2>/dev/null; then
+  echo '[[ $- == *i* ]] && fastfetch' >> /etc/bash.bashrc
+fi
+
+echo "==> Configuring Spotlight-like launcher (Albert) and autostart"
+install -Dm0644 "${SCRIPT_DIR}/assets/albert.conf" \
+  /etc/skel/.config/albert/albert.conf
+install -Dm0644 /dev/stdin /etc/xdg/autostart/albert.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Albert Launcher
+Comment=Spotlight-like keyboard launcher
+Exec=albert &
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+install -Dm0644 /dev/stdin /etc/skel/.config/autostart/albert.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Albert Launcher
+Comment=Spotlight-like keyboard launcher
+Exec=albert &
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+
+
 echo "==> Setting lightweight application defaults"
 install -Dm0644 /dev/stdin /etc/xdg/mimeapps.list <<'EOF'
 [Default Applications]

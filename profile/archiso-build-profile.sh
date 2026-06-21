@@ -252,7 +252,42 @@ install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/la
 Launcher=file:///usr/share/applications/nextstep-customize.desktop
 EOF
 
+
+echo "==> Configuring system-wide fastfetch and shell integration on live image"
+install -Dm0644 "${SCRIPT_DIR}/assets/fastfetch-config.jsonc" \
+  "${WORK_DIR}/airootfs/etc/fastfetch/config.jsonc"
+if ! grep -q "fastfetch" "${WORK_DIR}/airootfs/etc/bash.bashrc" 2>/dev/null; then
+  echo '[[ $- == *i* ]] && fastfetch' >> "${WORK_DIR}/airootfs/etc/bash.bashrc"
+fi
+
+echo "==> Configuring Spotlight-like launcher (Albert) and autostart on live image"
+install -Dm0644 "${SCRIPT_DIR}/assets/albert.conf" \
+  "${WORK_DIR}/airootfs/etc/skel/.config/albert/albert.conf"
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/xdg/autostart/albert.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Albert Launcher
+Comment=Spotlight-like keyboard launcher
+Exec=albert &
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/autostart/albert.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Albert Launcher
+Comment=Spotlight-like keyboard launcher
+Exec=albert &
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+
 echo "==> Preparing the live user's desktop profile"
+
 install -d -m0755 -o 1000 -g 1000 "${WORK_DIR}/airootfs/home/nextstep"
 cp -a "${WORK_DIR}/airootfs/etc/skel/." "${WORK_DIR}/airootfs/home/nextstep/"
 chown -R 1000:1000 "${WORK_DIR}/airootfs/home/nextstep"
