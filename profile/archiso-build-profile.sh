@@ -34,6 +34,16 @@ fi
 rm -rf "${WORK_DIR}"
 mkdir -p "${WORK_DIR}" "${OUT_DIR}"
 cp -a /usr/share/archiso/configs/releng/. "${WORK_DIR}/"
+
+archiso_mkinitcpio="${WORK_DIR}/airootfs/etc/mkinitcpio.conf.d/archiso.conf"
+if [[ -f "${archiso_mkinitcpio}" ]]; then
+  sed -i -E \
+    's/(^HOOKS=\([^)]*)[[:space:]]memdisk([[:space:]])/\1\2/' \
+    "${archiso_mkinitcpio}"
+fi
+install -d -m0755 "${WORK_DIR}/airootfs/etc/systemd/system-generators"
+ln -sfn /dev/null \
+  "${WORK_DIR}/airootfs/etc/systemd/system-generators/systemd-imds-generator"
 sed -i \
   -e 's/^iso_name=.*/iso_name="nextstep-desktop"/' \
   -e 's/^iso_label=.*/iso_label="NEXTSTEP_202606"/' \
@@ -73,8 +83,24 @@ echo "==> Declaring executable permissions for NextStep tools"
     nextstep-android \
     nextstep-install-bundle \
     nextstep-installer-autostart \
+    nextstep-live-wallpaper \
+    nextstep-local-ai \
+    nextstep-widgets \
+    glassos-toggle-widgets \
+    glassos-launcher \
     nextstep-task \
-    nextstep-setup; do
+    nextstep-setup \
+    glassos-open-drawer \
+    glassos-open-app-center \
+    glassos-start-dock \
+    glassos-dock-item \
+    glassos-workspace-status \
+    glassos-mode-status \
+    glassos-music-status \
+    glassos-apply-session-theme \
+    glassos-session-bootstrap \
+    glassos-control-center \
+    glassos-power-menu; do
     printf '  ["/usr/local/bin/%s"]="0:0:755"\n' "${command}"
   done
   for command in \
@@ -124,6 +150,8 @@ install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-light-desktop.svg" \
   "${WORK_DIR}/airootfs/usr/share/backgrounds/nextstep/nextstep-light-desktop.svg"
 install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-glass-desktop.svg" \
   "${WORK_DIR}/airootfs/usr/share/backgrounds/nextstep/nextstep-glass-desktop.svg"
+install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-night-desktop.svg" \
+  "${WORK_DIR}/airootfs/usr/share/backgrounds/nextstep/nextstep-night-desktop.svg"
 if [[ -d "${SCRIPT_DIR}/assets/icons" ]]; then
   install -d -m0755 "${WORK_DIR}/airootfs/usr/share/icons/hicolor/scalable/apps"
   install -m0644 "${SCRIPT_DIR}/assets/icons/"*.svg \
@@ -175,9 +203,9 @@ if [[ -n "${GARUDA_ISO}" ]]; then
   find "${WORK_DIR}/airootfs/etc/skel/.cinnamon" -type f -name '*.json' -print0 |
     xargs -0 -r sed -i \
       -e 's|/usr/share/icons/garuda/garuda-white.png||g' \
-      -e 's|/usr/share/wallpapers/garuda-wallpapers/background.jpg|/usr/share/backgrounds/nextstep/nextstep-glass-desktop.svg|g' \
-      -e 's|Sweet-Dark|WhiteSur-Light|g' \
-      -e 's|Papirus-Dark|Papirus|g'
+      -e 's|/usr/share/wallpapers/garuda-wallpapers/background.jpg|/usr/share/backgrounds/nextstep/nextstep-night-desktop.svg|g' \
+      -e 's|Sweet-Dark|WhiteSur-Dark|g' \
+      -e 's|Papirus-Dark|Papirus-Dark|g'
 else
   echo "==> GARUDA_ISO is unset; building without copied Garuda visual assets"
   echo "    Example: GARUDA_ISO=/path/to/garuda-cinnamon-linux-zen-260309.iso sudo -E $0"
@@ -185,6 +213,112 @@ fi
 
 echo "==> Creating desktop application shortcuts"
 NEXTSTEP_INCLUDE_INSTALLER=1 NEXTSTEP_ROOT="${WORK_DIR}/airootfs" "${SCRIPT_DIR}/desktop-layout.sh"
+
+echo "==> Adding desktop widget dashboard"
+install -Dm0755 "${SCRIPT_DIR}/nextstep-widgets.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/nextstep-widgets"
+install -d -m0755 \
+  "${WORK_DIR}/airootfs/etc/xdg/conky/nextstep" \
+  "${WORK_DIR}/airootfs/etc/skel/.config/conky/nextstep"
+install -m0644 "${SCRIPT_DIR}/assets/conky/"*.conf \
+  "${WORK_DIR}/airootfs/etc/xdg/conky/nextstep/"
+install -m0644 "${SCRIPT_DIR}/assets/conky/"*.conf \
+  "${WORK_DIR}/airootfs/etc/skel/.config/conky/nextstep/"
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/xdg/autostart/nextstep-widgets.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=NextStep Widgets
+Comment=Start the desktop dashboard widgets
+Exec=/usr/local/bin/nextstep-widgets
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/autostart/nextstep-widgets.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=NextStep Widgets
+Comment=Start the desktop dashboard widgets
+Exec=/usr/local/bin/nextstep-widgets
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+
+echo "==> Adding live wallpaper engine and bundled NASA clips"
+install -Dm0755 "${SCRIPT_DIR}/nextstep-live-wallpaper.py" \
+  "${WORK_DIR}/airootfs/usr/local/bin/nextstep-live-wallpaper"
+install -Dm0755 "${SCRIPT_DIR}/glassos-toggle-widgets.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-toggle-widgets"
+install -Dm0755 "${SCRIPT_DIR}/glassos-launcher.py" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-launcher"
+install -Dm0755 "${SCRIPT_DIR}/glassos-open-drawer.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-open-drawer"
+install -Dm0755 "${SCRIPT_DIR}/glassos-open-app-center.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-open-app-center"
+install -Dm0755 "${SCRIPT_DIR}/glassos-start-dock.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-start-dock"
+install -Dm0755 "${SCRIPT_DIR}/glassos-dock-item.py" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-dock-item"
+install -Dm0755 "${SCRIPT_DIR}/glassos-workspace-status.py" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-workspace-status"
+install -Dm0755 "${SCRIPT_DIR}/glassos-mode-status.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-mode-status"
+install -Dm0755 "${SCRIPT_DIR}/glassos-music-status.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-music-status"
+install -Dm0755 "${SCRIPT_DIR}/glassos-apply-session-theme.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-apply-session-theme"
+install -Dm0755 "${SCRIPT_DIR}/glassos-session-bootstrap.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-session-bootstrap"
+install -Dm0755 "${SCRIPT_DIR}/glassos-control-center.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-control-center"
+install -Dm0755 "${SCRIPT_DIR}/glassos-power-menu.sh" \
+  "${WORK_DIR}/airootfs/usr/local/bin/glassos-power-menu"
+install -d -m0755 "${WORK_DIR}/airootfs/etc/xdg/waybar" "${WORK_DIR}/airootfs/etc/xdg/swaync"
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-config.jsonc" \
+  "${WORK_DIR}/airootfs/etc/xdg/waybar/glassos-config.jsonc"
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-style.css" \
+  "${WORK_DIR}/airootfs/etc/xdg/waybar/glassos-style.css"
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-dock.jsonc" \
+  "${WORK_DIR}/airootfs/etc/xdg/waybar/glassos-dock.jsonc"
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-dock.css" \
+  "${WORK_DIR}/airootfs/etc/xdg/waybar/glassos-dock.css"
+install -Dm0644 "${SCRIPT_DIR}/assets/swaync/config.json" \
+  "${WORK_DIR}/airootfs/etc/xdg/swaync/config.json"
+install -Dm0644 "${SCRIPT_DIR}/assets/swaync/style.css" \
+  "${WORK_DIR}/airootfs/etc/xdg/swaync/style.css"
+install -d -m0755 \
+  "${WORK_DIR}/airootfs/usr/share/nextstep/live-wallpapers" \
+  "${WORK_DIR}/airootfs/usr/share/doc/nextstep-os"
+install -m0644 "${SCRIPT_DIR}/assets/live-wallpapers/"* \
+  "${WORK_DIR}/airootfs/usr/share/nextstep/live-wallpapers/"
+install -Dm0644 "${SCRIPT_DIR}/NASA-LIVE-WALLPAPERS.txt" \
+  "${WORK_DIR}/airootfs/usr/share/doc/nextstep-os/NASA-LIVE-WALLPAPERS.txt"
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/xdg/autostart/nextstep-live-wallpaper.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=NextStep Live Wallpaper
+Comment=Start the animated desktop background
+Exec=/usr/local/bin/nextstep-live-wallpaper --run
+OnlyShowIn=X-Cinnamon;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+NoDisplay=true
+EOF
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/usr/share/applications/nextstep-live-wallpaper.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Live Wallpaper
+Comment=Choose an animated NASA desktop background
+Exec=/usr/local/bin/nextstep-live-wallpaper --picker
+Icon=preferences-desktop-wallpaper
+Categories=Settings;DesktopSettings;
+Keywords=Wallpaper;Live;Animated;Background;
+Terminal=false
+StartupNotify=true
+EOF
 
 echo "==> Adding glossy dock-style desktop defaults"
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/xdg/autostart/nextstep-plank.desktop" <<'EOF'
@@ -212,23 +346,23 @@ EOF
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/settings" <<'EOF'
 [PlankDockPreferences]
 CurrentWorkspaceOnly=false
-DockItems=applications.dockitem;;files.dockitem;;browser.dockitem;;store.dockitem;;settings.dockitem
+DockItems=applications.dockitem;;files.dockitem;;browser.dockitem;;terminal.dockitem;;ai.dockitem;;store.dockitem;;settings.dockitem
 HideDelay=0
 HideMode=1
-IconSize=52
+IconSize=48
 ItemsAlignment=center
-LockItems=false
+LockItems=true
 Monitor=
 Offset=0
-PinnedOnly=false
+PinnedOnly=true
 Position=3
 PressureReveal=false
 ShowDockItem=false
-Theme=Default
+Theme=GlassOS
 TooltipsEnabled=true
 UnhideDelay=0
 ZoomEnabled=true
-ZoomPercent=120
+ZoomPercent=112
 EOF
 install -d -m0755 "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/launchers"
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/launchers/applications.dockitem" <<'EOF'
@@ -243,9 +377,17 @@ install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/la
 [PlankItemsDockItemPreferences]
 Launcher=file:///usr/share/applications/firefox.desktop
 EOF
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/launchers/terminal.dockitem" <<'EOF'
+[PlankItemsDockItemPreferences]
+Launcher=file:///usr/share/applications/org.gnome.Terminal.desktop
+EOF
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/launchers/ai.dockitem" <<'EOF'
+[PlankItemsDockItemPreferences]
+Launcher=file:///usr/share/applications/nextstep-local-ai.desktop
+EOF
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/launchers/store.dockitem" <<'EOF'
 [PlankItemsDockItemPreferences]
-Launcher=file:///usr/share/applications/org.gnome.Software.desktop
+Launcher=file:///usr/share/applications/glassos-app-center.desktop
 EOF
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/plank/dock1/launchers/settings.dockitem" <<'EOF'
 [PlankItemsDockItemPreferences]
@@ -257,33 +399,28 @@ echo "==> Configuring system-wide fastfetch and shell integration on live image"
 install -Dm0644 "${SCRIPT_DIR}/assets/fastfetch-config.jsonc" \
   "${WORK_DIR}/airootfs/etc/fastfetch/config.jsonc"
 if ! grep -q "fastfetch" "${WORK_DIR}/airootfs/etc/bash.bashrc" 2>/dev/null; then
-  echo '[[ $- == *i* ]] && fastfetch' >> "${WORK_DIR}/airootfs/etc/bash.bashrc"
+  cat >> "${WORK_DIR}/airootfs/etc/bash.bashrc" <<'EOF'
+if [[ $- == *i* && -t 1 && "${TERM:-dumb}" != dumb ]] && command -v fastfetch >/dev/null 2>&1; then
+  fastfetch
+fi
+EOF
 fi
 
-echo "==> Configuring Spotlight-like launcher (Albert) and autostart on live image"
-install -Dm0644 "${SCRIPT_DIR}/assets/albert.conf" \
-  "${WORK_DIR}/airootfs/etc/skel/.config/albert/albert.conf"
-install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/xdg/autostart/albert.desktop" <<'EOF'
+echo "==> Configuring the lightweight Spotlight-style application search"
+install -Dm0644 "${SCRIPT_DIR}/assets/rofi-config.rasi" \
+  "${WORK_DIR}/airootfs/etc/rofi/config.rasi"
+install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-spotlight.rasi" \
+  "${WORK_DIR}/airootfs/usr/share/rofi/themes/nextstep-spotlight.rasi"
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/usr/share/applications/nextstep-search.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Albert Launcher
-Comment=Spotlight-like keyboard launcher
-Exec=albert &
-OnlyShowIn=X-Cinnamon;
-X-GNOME-Autostart-enabled=true
+Name=Search
+Comment=Find applications, commands, and open windows
+Exec=rofi -show drun
+Icon=system-search
+Categories=Utility;
+Keywords=Search;Applications;Commands;Windows;
 Terminal=false
-NoDisplay=true
-EOF
-install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/skel/.config/autostart/albert.desktop" <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=Albert Launcher
-Comment=Spotlight-like keyboard launcher
-Exec=albert &
-OnlyShowIn=X-Cinnamon;
-X-GNOME-Autostart-enabled=true
-Terminal=false
-NoDisplay=true
 EOF
 
 echo "==> Preparing the live user's desktop profile"
@@ -384,10 +521,10 @@ EOF
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/lightdm/lightdm.conf.d/90-nextstep-cinnamon.conf" <<'EOF'
 [Seat:*]
 greeter-session=lightdm-slick-greeter
-user-session=cinnamon
+user-session=hyprland
 autologin-user=nextstep
 autologin-user-timeout=0
-autologin-session=cinnamon
+autologin-session=hyprland
 EOF
 
 install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/etc/lightdm/slick-greeter.conf" <<'EOF'
@@ -406,7 +543,7 @@ install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/usr/share/applications/nextstep
 Type=Application
 Name=Applications
 Comment=Open the application menu
-Exec=xdotool key Super_L
+Exec=/usr/local/bin/glassos-open-drawer
 Icon=nextstep-apps
 Terminal=false
 StartupNotify=false
@@ -450,6 +587,8 @@ install -Dm0755 "${SCRIPT_DIR}/secure-boot-setup.sh" \
   "${WORK_DIR}/airootfs/usr/local/sbin/nextstep-secure-boot"
 install -Dm0755 "${SCRIPT_DIR}/nextstep-setup.py" \
   "${WORK_DIR}/airootfs/usr/local/bin/nextstep-setup"
+install -Dm0755 "${SCRIPT_DIR}/nextstep-local-ai.py" \
+  "${WORK_DIR}/airootfs/usr/local/bin/nextstep-local-ai"
 install -Dm0755 "${SCRIPT_DIR}/nextstep-installer-backend.sh" \
   "${WORK_DIR}/airootfs/usr/local/sbin/nextstep-installer-backend"
 
@@ -489,7 +628,7 @@ install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/usr/share/applications/nextstep
 Type=Application
 Name=NextStep Control Center
 Comment=Personalize appearance, input, apps, power, updates, and security
-Exec=nextstep-customize
+Exec=/usr/local/bin/glassos-control-center
 Icon=nextstep-control
 Categories=Settings;
 Keywords=Customize;Theme;Display;Mouse;Touchpad;Power;Android;Security;
@@ -574,6 +713,19 @@ Comment=Install NextStep Desktop on this computer
 Exec=/usr/local/bin/nextstep-setup
 Icon=nextstep-install
 Categories=System;
+Terminal=false
+StartupNotify=true
+EOF
+
+install -Dm0644 /dev/stdin "${WORK_DIR}/airootfs/usr/share/applications/nextstep-local-ai.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=NextStep AI
+Comment=Use local models or an optional cloud AI provider
+Exec=/usr/local/bin/nextstep-local-ai
+Icon=nextstep-ai
+Categories=Utility;Education;
+Keywords=AI;Chat;Local;Private;Ollama;
 Terminal=false
 StartupNotify=true
 EOF

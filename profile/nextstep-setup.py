@@ -8,13 +8,17 @@ import tempfile
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GdkPixbuf, GLib, Gtk
+from gi.repository import GLib, Gtk
 
 
 class Setup(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Install NextStep Desktop")
-        self.set_default_size(1080, 680)
+        screen = self.get_screen()
+        self.set_default_size(
+            min(1080, int(screen.get_width() * 0.92)),
+            min(680, int(screen.get_height() * 0.88)),
+        )
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("system-software-install")
         self.config_path = None
@@ -26,81 +30,82 @@ class Setup(Gtk.ApplicationWindow):
         css.load_from_data(
             b"""
             window {
-                background: #f0f0f0;
+                background: #f4f6f9;
                 color: #1d1d1f;
                 font-family: 'Inter', 'Helvetica Neue', 'Noto Sans', sans-serif;
             }
             .sidebar {
-                background: rgba(255, 255, 255, 0.72);
+                background: #ffffff;
                 color: #1d1d1f;
-                padding: 28px 20px;
-                border-right: 1px solid rgba(0, 0, 0, 0.12);
+                padding: 26px 20px;
+                border-right: 1px solid #dfe3e8;
             }
-            .content { padding: 36px 40px; }
-            .title { font-size: 26px; font-weight: 600; color: #1d1d1f; letter-spacing: -0.3px; }
+            .content { padding: 32px 36px; }
+            .title { font-size: 26px; font-weight: 600; color: #1d1d1f; }
             .sidebar-title { font-size: 20px; font-weight: 600; color: #1d1d1f; }
             .sidebar-subtitle { color: #86868b; font-size: 12px; }
             .step { font-size: 13px; color: #86868b; padding: 6px 0; }
-            .active-step { color: #007AFF; font-weight: 600; }
-            .completed-step { color: #34C759; }
+            .active-step { color: #1769d2; font-weight: 600; }
+            .completed-step { color: #21834a; }
             .hero-card {
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-                border-radius: 20px;
-                padding: 32px;
-                box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25);
+                background: linear-gradient(135deg, #1769d2 0%, #327edb 58%, #6c5fbd 100%);
+                border-radius: 10px;
+                padding: 28px;
+                box-shadow: 0 6px 20px rgba(30, 79, 145, 0.22);
             }
-            .hero-title { font-size: 32px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px; }
+            .hero-title { font-size: 30px; font-weight: 700; color: #ffffff; }
             .hero-subtitle { font-size: 14px; color: rgba(255, 255, 255, 0.85); }
             .pill {
                 background: rgba(255, 255, 255, 0.22);
                 color: #ffffff;
-                border-radius: 999px;
+                border-radius: 8px;
                 padding: 4px 12px;
                 font-size: 11px;
                 font-weight: 600;
             }
             .feature-card {
                 background: #ffffff;
-                border: 1px solid rgba(0, 0, 0, 0.06);
-                border-radius: 16px;
-                padding: 18px;
-                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+                border: 1px solid #e2e6eb;
+                border-radius: 8px;
+                padding: 16px;
+                box-shadow: 0 2px 8px rgba(25, 35, 50, 0.06);
             }
             .feature-title { font-size: 14px; font-weight: 600; color: #1d1d1f; }
+            .feature-icon { color: #1769d2; margin-right: 12px; }
             .muted { color: #86868b; font-size: 13px; }
             .notice {
                 background: #ffffff;
-                border: 1px solid rgba(0, 0, 0, 0.08);
-                border-left: 3px solid #007AFF;
-                border-radius: 12px;
+                border: 1px solid #dfe3e8;
+                border-left: 3px solid #1769d2;
+                border-radius: 8px;
                 padding: 14px;
                 color: #636366;
                 font-size: 13px;
             }
             .warning-notice {
                 background: #ffffff;
-                border: 1px solid rgba(0, 0, 0, 0.08);
+                border: 1px solid #dfe3e8;
                 border-left: 3px solid #FF9500;
-                border-radius: 12px;
+                border-radius: 8px;
                 padding: 14px;
                 color: #636366;
                 font-size: 13px;
             }
             button.suggested-action {
-                background: #007AFF;
+                background: #1769d2;
                 color: white;
-                border-radius: 20px;
+                border-radius: 8px;
                 padding: 8px 24px;
                 font-weight: 600;
                 font-size: 14px;
                 border: none;
-                box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+                box-shadow: 0 2px 8px rgba(23, 105, 210, 0.3);
             }
             button.suggested-action:hover {
                 background: #0063d1;
             }
             button {
-                border-radius: 20px;
+                border-radius: 8px;
                 padding: 7px 16px;
                 font-size: 13px;
                 background: #e5e5ea;
@@ -117,33 +122,33 @@ class Setup(Gtk.ApplicationWindow):
             }
             button.text-button, button.flat {
                 background: transparent;
-                color: #007AFF;
+                color: #1769d2;
                 font-weight: 500;
                 box-shadow: none;
             }
             entry {
                 background: #ffffff;
                 color: #1d1d1f;
-                border-radius: 10px;
+                border-radius: 6px;
                 border: 1px solid rgba(0, 0, 0, 0.12);
                 padding: 8px 12px;
             }
             entry:focus {
-                border-color: #007AFF;
-                box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+                border-color: #1769d2;
+                box-shadow: 0 0 0 3px rgba(23, 105, 210, 0.15);
             }
             combobox {
                 background: #ffffff;
                 color: #1d1d1f;
-                border-radius: 10px;
+                border-radius: 6px;
             }
             treeview {
                 background: #ffffff;
                 color: #1d1d1f;
-                border-radius: 10px;
+                border-radius: 6px;
             }
             treeview:selected {
-                background: #007AFF;
+                background: #1769d2;
                 color: white;
             }
             progressbar trough {
@@ -152,7 +157,7 @@ class Setup(Gtk.ApplicationWindow):
                 min-height: 6px;
             }
             progressbar progress {
-                background: #007AFF;
+                background: #1769d2;
                 border-radius: 4px;
                 min-height: 6px;
             }
@@ -160,10 +165,10 @@ class Setup(Gtk.ApplicationWindow):
                 border-radius: 4px;
             }
             checkbutton check:checked {
-                background: #007AFF;
+                background: #1769d2;
             }
             radiobutton radio:checked {
-                background: #007AFF;
+                background: #1769d2;
             }
             scale trough {
                 background: #e5e5ea;
@@ -226,7 +231,7 @@ class Setup(Gtk.ApplicationWindow):
             row.pack_start(label, False, False, 0)
             sidebar.pack_start(row, False, False, 0)
             self.step_labels.append(label)
-        sidebar.pack_end(Gtk.Label(label="NextStep 2026", xalign=0), False, False, 0)
+        sidebar.pack_end(Gtk.Label(label="NextStep Desktop", xalign=0), False, False, 0)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         right.get_style_context().add_class("content")
@@ -250,7 +255,6 @@ class Setup(Gtk.ApplicationWindow):
         self.back.get_style_context().add_class("flat")
         self.back.connect("clicked", lambda *_: self.go(-1))
         nav.pack_start(self.back, False, False, 0)
-        nav.pack_end(Gtk.Box(), True, True, 0)
         self.next = Gtk.Button(label="Continue")
         self.next.get_style_context().add_class("suggested-action")
         self.next_handler = self.next.connect("clicked", lambda *_: self.go(1))
@@ -268,17 +272,23 @@ class Setup(Gtk.ApplicationWindow):
         box.pack_start(detail, False, False, 0)
         return box
 
-    def feature_card(self, title, text):
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    def feature_card(self, icon_name, title, text):
+        card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         card.get_style_context().add_class("feature-card")
         card.set_hexpand(True)
+        icon = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.DIALOG)
+        icon.get_style_context().add_class("feature-icon")
+        icon.set_valign(Gtk.Align.START)
+        card.pack_start(icon, False, False, 0)
+        copy = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         title_label = Gtk.Label(label=title, xalign=0)
         title_label.get_style_context().add_class("feature-title")
-        card.pack_start(title_label, False, False, 0)
+        copy.pack_start(title_label, False, False, 0)
         detail = Gtk.Label(label=text, xalign=0)
         detail.set_line_wrap(True)
         detail.get_style_context().add_class("muted")
-        card.pack_start(detail, True, True, 0)
+        copy.pack_start(detail, True, True, 0)
+        card.pack_start(copy, True, True, 0)
         return card
 
     def welcome_page(self):
@@ -314,7 +324,8 @@ class Setup(Gtk.ApplicationWindow):
         grid.set_row_spacing(12)
         grid.attach(
             self.feature_card(
-                "\u2728 Guided Setup",
+                "system-run",
+                "Guided Setup",
                 "The installer opens automatically. Choose your disk, "
                 "create an account, and you\u2019re ready.",
             ),
@@ -322,7 +333,8 @@ class Setup(Gtk.ApplicationWindow):
         )
         grid.attach(
             self.feature_card(
-                "\U0001F3AE Work & Play",
+                "applications-games",
+                "Work & Play",
                 "Firefox, office suite, Steam, Wine, GameMode, Vulkan, "
                 "and Android app support included.",
             ),
@@ -330,17 +342,19 @@ class Setup(Gtk.ApplicationWindow):
         )
         grid.attach(
             self.feature_card(
-                "\U0001F512 Secure by Default",
-                "Full-disk encryption, firewall, AppArmor, Secure Boot, "
-                "and rollback snapshots.",
+                "security-high",
+                "Secure by Default",
+                "Disk encryption, firewall, AppArmor, signed updates, "
+                "and rollback snapshots are ready.",
             ),
             0, 1, 1, 1,
         )
         grid.attach(
             self.feature_card(
-                "\U0001F4BB Dual Boot Ready",
-                "Install alongside Windows automatically\u2014no manual "
-                "partitioning required.",
+                "drive-harddisk-system",
+                "Dual Boot Ready",
+                "Install to a prepared Linux partition while preserving "
+                "Windows and its EFI boot files.",
             ),
             1, 1, 1, 1,
         )
@@ -348,8 +362,8 @@ class Setup(Gtk.ApplicationWindow):
 
         notice = Gtk.Label(
             label=(
-                "Internet is optional. The installer uses online packages "
-                "when available, or installs from the USB drive."
+                "Internet is optional. By default, the complete system is "
+                "installed directly from this USB drive."
             ),
             xalign=0,
         )
@@ -370,18 +384,14 @@ class Setup(Gtk.ApplicationWindow):
         self.erase_mode = Gtk.RadioButton.new_with_label_from_widget(
             None, "Erase entire disk \u2014 use the full disk for NextStep"
         )
-        self.auto_dual_mode = Gtk.RadioButton.new_with_label_from_widget(
-            self.erase_mode, "Install alongside Windows \u2014 automatically shrink and partition"
-        )
         self.manual_mode = Gtk.RadioButton.new_with_label_from_widget(
-            self.erase_mode, "Advanced \u2014 choose an existing partition manually"
+            self.erase_mode,
+            "Install alongside Windows \u2014 use a prepared Linux partition",
         )
         self.erase_mode.set_active(True)
         self.erase_mode.connect("toggled", self.on_install_mode_changed)
-        self.auto_dual_mode.connect("toggled", self.on_install_mode_changed)
         self.manual_mode.connect("toggled", self.on_install_mode_changed)
         mode_box.pack_start(self.erase_mode, False, False, 0)
-        mode_box.pack_start(self.auto_dual_mode, False, False, 0)
         mode_box.pack_start(self.manual_mode, False, False, 0)
 
         self.location_stack = Gtk.Stack(
@@ -408,89 +418,18 @@ class Setup(Gtk.ApplicationWindow):
         erase_box.pack_start(erase_warning, False, False, 0)
         self.location_stack.add_named(erase_box, "erase")
 
-        # --- Auto dual boot page ---
-        auto_dual_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        self.windows_info = Gtk.Label(
-            label="Scanning for Windows partitions...", xalign=0
-        )
-        self.windows_info.set_line_wrap(True)
-        auto_dual_box.pack_start(self.windows_info, False, False, 0)
-
-        self.windows_store = Gtk.ListStore(str, str, str, str)
-        self.windows_partition_list = Gtk.TreeView(model=self.windows_store)
-        for index, title in enumerate(("Partition", "Label", "Size", "Free")):
-            self.windows_partition_list.append_column(
-                Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=index)
-            )
-        self.windows_partition_list.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
-        self.windows_partition_list.get_selection().connect(
-            "changed", self.on_windows_partition_selected
-        )
-        auto_dual_box.pack_start(self.windows_partition_list, False, False, 0)
-
-        slider_label = Gtk.Label(label="Space for NextStep:", xalign=0)
-        slider_label.set_margin_top(8)
-        auto_dual_box.pack_start(slider_label, False, False, 0)
-
-        self.size_slider = Gtk.Scale.new_with_range(
-            Gtk.Orientation.HORIZONTAL, 40, 200, 5
-        )
-        self.size_slider.set_value(60)
-        self.size_slider.set_draw_value(False)
-        self.size_slider.connect("value-changed", self.on_size_slider_changed)
-        auto_dual_box.pack_start(self.size_slider, False, False, 0)
-
-        self.size_label = Gtk.Label(label="NextStep: 60 GB", xalign=0.5)
-        self.size_label.get_style_context().add_class("muted")
-        auto_dual_box.pack_start(self.size_label, False, False, 0)
-
-        bar_frame = Gtk.Box(spacing=0)
-        bar_frame.set_margin_top(4)
-        self.win_bar = Gtk.DrawingArea()
-        self.win_bar.get_style_context().add_class("partition-windows")
-        self.win_bar.set_size_request(300, 28)
-        bar_frame.pack_start(self.win_bar, True, True, 0)
-        self.ns_bar = Gtk.DrawingArea()
-        self.ns_bar.get_style_context().add_class("partition-nextstep")
-        self.ns_bar.set_size_request(100, 28)
-        bar_frame.pack_start(self.ns_bar, False, False, 0)
-        auto_dual_box.pack_start(bar_frame, False, False, 0)
-
-        bar_labels = Gtk.Box()
-        self.win_bar_label = Gtk.Label(label="Windows", xalign=0)
-        self.win_bar_label.get_style_context().add_class("muted")
-        bar_labels.pack_start(self.win_bar_label, True, True, 0)
-        self.ns_bar_label = Gtk.Label(label="NextStep", xalign=1)
-        self.ns_bar_label.get_style_context().add_class("muted")
-        bar_labels.pack_end(self.ns_bar_label, False, False, 0)
-        auto_dual_box.pack_start(bar_labels, False, False, 0)
-
-        auto_dual_warning = Gtk.Label(
-            label=(
-                "\u26A0 Windows will be resized. Back up your important files first. "
-                "The installer will shrink the Windows partition, create a new partition "
-                "for NextStep, and set up a startup menu to choose between them."
-            ),
-            xalign=0,
-        )
-        auto_dual_warning.set_line_wrap(True)
-        auto_dual_warning.get_style_context().add_class("warning-notice")
-        auto_dual_box.pack_start(auto_dual_warning, False, False, 4)
-        self.location_stack.add_named(auto_dual_box, "auto_dual")
-
         # --- Manual mode page ---
         manual_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         manual_header = Gtk.Box(spacing=8)
-        manual_header.pack_start(
-            Gtk.Label(
-                label=(
-                    "Select only the empty partition prepared for NextStep. "
-                    "Windows and data partitions must not be selected."
-                ),
-                xalign=0,
+        self.manual_guidance = Gtk.Label(
+            label=(
+                "Select the Linux partition prepared for NextStep. Windows, "
+                "BitLocker, FAT, and data partitions are hidden for safety."
             ),
-            True, True, 0,
+            xalign=0,
         )
+        self.manual_guidance.set_line_wrap(True)
+        manual_header.pack_start(self.manual_guidance, True, True, 0)
         partition_editor = Gtk.Button(label="Partition Editor")
         partition_editor.connect("clicked", self.open_partition_editor)
         manual_header.pack_end(partition_editor, False, False, 0)
@@ -550,7 +489,7 @@ class Setup(Gtk.ApplicationWindow):
         self.secure_boot = Gtk.CheckButton(
             label="Prepare owner-controlled Secure Boot keys"
         )
-        self.secure_boot.set_active(self.is_uefi)
+        self.secure_boot.set_active(False)
         self.secure_boot.set_sensitive(self.is_uefi)
         self.secure_boot.set_tooltip_text(
             "Boot files are signed during installation. Keys are enrolled "
@@ -564,12 +503,12 @@ class Setup(Gtk.ApplicationWindow):
             Gtk.Label(label="Installer source", xalign=0), False, False, 0
         )
         self.install_source = Gtk.ComboBoxText()
+        self.install_source.append("offline", "Included system \u2014 fastest, no internet")
         self.install_source.append(
-            "auto", "Automatic \u2014 online if available, offline from USB if not"
+            "auto", "Automatic \u2014 try online, then use the included system"
         )
-        self.install_source.append("offline", "Offline from USB \u2014 fastest, no internet")
         self.install_source.append("online", "Online repositories \u2014 latest packages")
-        self.install_source.set_active_id("auto")
+        self.install_source.set_active_id("offline")
         source_row.pack_start(self.install_source, True, True, 0)
         box.pack_start(source_row, False, False, 2)
 
@@ -590,6 +529,37 @@ class Setup(Gtk.ApplicationWindow):
             result.append(device)
             result.extend(Setup.flatten_devices(device.get("children") or []))
         return result
+
+    @staticmethod
+    def is_linux_install_candidate(size, fstype, parttype, is_efi=False):
+        normalized_fstype = (fstype or "").lower()
+        normalized_parttype = (parttype or "").lower()
+        linux_parttype = normalized_parttype in (
+            "0fc63daf-8483-4772-8e79-3d69d8477de4",
+            "0x83",
+            "83",
+        )
+        supported_linux_fs = normalized_fstype in (
+            "btrfs",
+            "ext4",
+            "f2fs",
+            "xfs",
+        )
+        blocked_fs = normalized_fstype in (
+            "ntfs",
+            "exfat",
+            "vfat",
+            "fat",
+            "fat32",
+            "bitlocker",
+            "bitlocker2",
+        )
+        return (
+            int(size or 0) >= 30 * 1024**3
+            and not is_efi
+            and not blocked_fs
+            and (linux_parttype or supported_linux_fs)
+        )
 
     def refresh_storage(self):
         try:
@@ -623,6 +593,7 @@ class Setup(Gtk.ApplicationWindow):
         self.disk_store.clear()
         self.partition_store.clear()
         self.efi_store.clear()
+        windows_present = False
         for item in flat_devices:
             path = item.get("path") or ""
             virtual_disk = re.match(r"^/dev/(zram|loop|ram|sr|fd)", path)
@@ -649,14 +620,24 @@ class Setup(Gtk.ApplicationWindow):
             label = item.get("label") or ""
             size = self.human_size(item.get("size"))
             parttype = (item.get("parttype") or "").lower()
+            normalized_fstype = fstype.lower()
+            if normalized_fstype in (
+                "ntfs",
+                "exfat",
+                "bitlocker",
+                "bitlocker2",
+            ) or "windows" in label.lower():
+                windows_present = True
             is_efi = parttype in (
                 "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
                 "0xef",
                 "ef",
             )
-            if item_size >= 30 * 1024**3 and not is_efi:
+            if self.is_linux_install_candidate(
+                item_size, normalized_fstype, parttype, is_efi
+            ):
                 self.partition_store.append([path, parent, size, fstype, label])
-            if is_efi and fstype.lower() in ("vfat", "fat", "fat32"):
+            if is_efi and normalized_fstype in ("vfat", "fat", "fat32"):
                 display = f"{path} - {size}"
                 if label:
                     display += f" - {label}"
@@ -668,106 +649,31 @@ class Setup(Gtk.ApplicationWindow):
             self.partition.get_selection().select_path(0)
         if len(self.efi_store):
             self.efi_partition.set_active(0)
+        if windows_present:
+            self.manual_mode.set_active(True)
+            if not len(self.partition_store):
+                self.manual_guidance.set_text(
+                    "Windows was detected, but no suitable Linux partition is "
+                    "ready. Open Partition Editor, shrink Windows if needed, "
+                    "create a Linux partition of at least 30 GB, then Refresh."
+                )
+            else:
+                self.manual_guidance.set_text(
+                    "Windows was detected. Select only the prepared Linux "
+                    "partition below; Windows and data partitions are hidden."
+                )
+        else:
+            self.manual_guidance.set_text(
+                "Select the Linux partition prepared for NextStep. Windows, "
+                "BitLocker, FAT, and data partitions are hidden for safety."
+            )
 
     def on_install_mode_changed(self, *_):
         if hasattr(self, "location_stack"):
             if self.erase_mode.get_active():
                 self.location_stack.set_visible_child_name("erase")
-            elif self.auto_dual_mode.get_active():
-                self.location_stack.set_visible_child_name("auto_dual")
-                self.refresh_windows_partitions()
             else:
                 self.location_stack.set_visible_child_name("manual")
-
-    def refresh_windows_partitions(self):
-        self.windows_store.clear()
-        try:
-            raw = subprocess.check_output(
-                ["lsblk", "-J", "-p", "-b", "-o",
-                 "PATH,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS"],
-                text=True,
-            )
-            devices = json.loads(raw).get("blockdevices", [])
-        except Exception as exc:
-            self.windows_info.set_text(f"Could not scan partitions: {exc}")
-            return
-        flat = self.flatten_devices(devices)
-        found = 0
-        for item in flat:
-            fstype = (item.get("fstype") or "").lower()
-            if item.get("type") == "part" and fstype == "ntfs":
-                path = item.get("path", "")
-                label = item.get("label") or "Windows"
-                size_bytes = int(item.get("size") or 0)
-                size_gb = size_bytes / (1024 ** 3)
-                # Estimate free space via ntfsinfo if available
-                free_text = "unknown"
-                try:
-                    info = subprocess.check_output(
-                        ["ntfsinfo", "-m", path],
-                        text=True, stderr=subprocess.DEVNULL, timeout=10,
-                    )
-                    for line in info.splitlines():
-                        if "free clusters" in line.lower():
-                            parts = line.split(":")
-                            if len(parts) >= 2:
-                                clusters = int(parts[1].strip().split()[0])
-                                # Assume 4096 byte clusters as default
-                                free_gb = (clusters * 4096) / (1024 ** 3)
-                                free_text = f"{free_gb:.0f} GB"
-                except Exception:
-                    free_text = "scan needed"
-                if size_gb >= 60:
-                    self.windows_store.append([
-                        path, label, f"{size_gb:.0f} GB", free_text
-                    ])
-                    found += 1
-        if found > 0:
-            self.windows_info.set_text(
-                f"Found {found} Windows partition(s). Select one to install alongside."
-            )
-            self.windows_partition_list.get_selection().select_path(0)
-        else:
-            self.windows_info.set_text(
-                "No Windows NTFS partitions found. Use Erase or Advanced mode."
-            )
-
-    def on_windows_partition_selected(self, selection):
-        model, iterator = selection.get_selected()
-        if iterator is None:
-            return
-        size_text = model[iterator][2]
-        try:
-            total_gb = int(size_text.replace(" GB", ""))
-        except (ValueError, AttributeError):
-            total_gb = 200
-        max_ns = max(40, total_gb - 40)
-        self.size_slider.set_range(40, max_ns)
-        self.size_slider.set_value(min(60, max_ns))
-        self.on_size_slider_changed(self.size_slider)
-
-    def on_size_slider_changed(self, scale):
-        ns_gb = int(scale.get_value())
-        self.size_label.set_text(f"NextStep: {ns_gb} GB")
-        # Update the visual partition bar proportions
-        model, iterator = self.windows_partition_list.get_selection().get_selected()
-        if iterator:
-            try:
-                total_gb = int(model[iterator][2].replace(" GB", ""))
-            except (ValueError, AttributeError):
-                total_gb = 200
-            win_gb = total_gb - ns_gb
-            win_ratio = max(0.1, win_gb / total_gb)
-            ns_ratio = max(0.1, ns_gb / total_gb)
-            total_width = 400
-            self.win_bar.set_size_request(int(total_width * win_ratio), 28)
-            self.ns_bar.set_size_request(int(total_width * ns_ratio), 28)
-            self.win_bar_label.set_text(f"Windows ({win_gb} GB)")
-            self.ns_bar_label.set_text(f"NextStep ({ns_gb} GB)")
-
-    def selected_windows_partition(self):
-        model, iterator = self.windows_partition_list.get_selection().get_selected()
-        return None if iterator is None else [model[iterator][i] for i in range(4)]
 
     def open_partition_editor(self, *_):
         try:
@@ -860,14 +766,6 @@ class Setup(Gtk.ApplicationWindow):
         if self.erase_mode.get_active():
             if not self.selected_disk():
                 return "Select the disk where NextStep Desktop should be installed."
-            return None
-        if self.auto_dual_mode.get_active():
-            win_part = self.selected_windows_partition()
-            if not win_part:
-                return "Select the Windows partition to install alongside."
-            ns_gb = int(self.size_slider.get_value())
-            if ns_gb < 40:
-                return "NextStep needs at least 40 GB of space."
             return None
         root = self.selected_root_partition()
         if not root:
@@ -979,25 +877,11 @@ class Setup(Gtk.ApplicationWindow):
                     "\u26A0 All partitions and files on the selected disk will be "
                     "permanently erased."
                 )
-            elif self.auto_dual_mode.get_active():
-                win_part = self.selected_windows_partition()
-                ns_gb = int(self.size_slider.get_value())
-                location = (
-                    "<b>Installation mode</b>\nInstall alongside Windows (automatic)\n\n"
-                    f"<b>Windows partition</b>\n{win_part[0]} \u2014 "
-                    f"{GLib.markup_escape_text(win_part[1])} ({win_part[2]})\n\n"
-                    f"<b>NextStep space</b>\n{ns_gb} GB (carved from Windows partition)"
-                )
-                self.summary_warning.set_text(
-                    "\u26A0 The Windows partition will be shrunk and a new partition "
-                    "created for NextStep. Windows files are preserved but you should "
-                    "have a backup. A startup menu will let you choose between them."
-                )
             else:
                 root = self.selected_root_partition()
                 efi = self.selected_efi_partition()
                 location = (
-                    "<b>Installation mode</b>\nAdvanced (manual partition)\n\n"
+                    "<b>Installation mode</b>\nInstall alongside Windows\n\n"
                     f"<b>Root partition (formatted)</b>\n{root[0]} \u2014 {root[2]}"
                 )
                 if self.is_uefi:
@@ -1028,11 +912,8 @@ class Setup(Gtk.ApplicationWindow):
     def start_install(self):
         disk = self.selected_disk()
         root = self.selected_root_partition()
-        win_part = self.selected_windows_partition()
         if self.erase_mode.get_active():
             mode = "erase"
-        elif self.auto_dual_mode.get_active():
-            mode = "auto_dual"
         else:
             mode = "manual"
         config = {
@@ -1040,8 +921,6 @@ class Setup(Gtk.ApplicationWindow):
             "disk": disk[0] if disk else "",
             "root_partition": root[0] if root else "",
             "efi_partition": self.selected_efi_partition() or "",
-            "windows_partition": win_part[0] if win_part else "",
-            "nextstep_size_gb": int(self.size_slider.get_value()) if self.auto_dual_mode.get_active() else 0,
             "install_source": self.install_source.get_active_id() or "auto",
             "username": self.entries["username"].get_text().strip(),
             "full_name": self.entries["full_name"].get_text().strip(),
@@ -1152,6 +1031,8 @@ class App(Gtk.Application):
     def do_activate(self):
         window = Setup(self)
         window.show_all()
+        window.show_page(0)
 
 
-App().run(None)
+if __name__ == "__main__":
+    App().run(None)

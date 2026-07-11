@@ -1,0 +1,22 @@
+NextStep live wallpaper assets
+
+These clips are bundled as reusable NASA visualization/media assets.
+Credit: NASA Scientific Visualization Studio / NASA.
+
+Bundled files:
+
+1. nasa-aurora.webm
+   Source: https://svs.gsfc.nasa.gov/31281
+   Download: https://svs.gsfc.nasa.gov/vis/a030000/a031200/a031281/ISS067_20220817_aurora_1080p25.webm
+
+2. nasa-grace-water.webm
+   Source: https://svs.gsfc.nasa.gov/4477
+   Download: https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004477/grace2016_1080p30.webm
+
+3. nasa-amazon.mp4
+   Source: https://svs.gsfc.nasa.gov/3671
+   Download: https://svs.gsfc.nasa.gov/vis/a000000/a003600/a003671/Amazon_640x360_30fps.mp4
+
+NASA image and media usage guidance:
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+

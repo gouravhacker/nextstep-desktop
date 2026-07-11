@@ -14,20 +14,16 @@ Recommended Windows preparation:
 
 Installer choices:
 
-Option A: Automatic alongside Windows (Recommended)
-- Choose "Install alongside Windows (automatic)".
-- Select the detected Windows partition.
-- Use the slider to allocate space for NextStep (minimum 40 GB, Windows requires 20 GB remaining).
-- NextStep will automatically resize the Windows partition and create a new partition for itself.
-
-Option B: Advanced (Manual partitioning)
-- Choose "Advanced - choose an existing partition manually".
-- Use the Partition Editor (GParted) to manually resize and prepare partitions.
+Safe alongside-Windows installation:
+- In Windows Disk Management, shrink the Windows partition and leave the new
+  space unallocated.
+- Boot the NextStep USB and choose "Install alongside Windows".
+- Use the Partition Editor only to create a Linux partition in that prepared
+  free space.
 - Select the prepared root partition and the existing EFI System Partition.
 
 What the installer does:
 
-- Resizes the Windows NTFS partition safely if using Automatic mode.
 - Formats only the NextStep root partition.
 - Reuses the EFI System Partition without formatting it.
 - Preserves Windows Boot Manager files.
@@ -35,7 +31,7 @@ What the installer does:
 
 What the installer does not do:
 
-- It does not format or erase the Windows partition.
+- It does not resize, format, or erase the Windows partition.
 - It does not delete Windows files or the Windows bootloader.
 - It does not remove existing EFI boot files for other operating systems.
 

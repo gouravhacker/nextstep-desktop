@@ -1,0 +1,7 @@
+[Unit]
+Description=GlassOS Infinity shell session
+Wants=glassos-waybar.service
+Wants=glassos-notifications.service
+Wants=glassos-dock.service
+Wants=glassos-widgets.service
+Wants=glassos-wallpaper.service

@@ -1,0 +1,82 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 58,
+  "spacing": 10,
+  "margin-bottom": 16,
+  "margin-left": 16,
+  "margin-right": 16,
+  "modules-center": ["custom/drawer", "custom/firefox", "custom/files", "custom/terminal", "custom/appcenter", "custom/settings", "custom/gaming", "custom/windows", "custom/power"],
+  "custom/drawer": {
+    "exec": "/usr/local/bin/glassos-dock-item state drawer",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "/usr/local/bin/glassos-dock-item activate drawer",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu drawer",
+    "tooltip": true
+  },
+  "custom/firefox": {
+    "exec": "/usr/local/bin/glassos-dock-item state firefox",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "/usr/local/bin/glassos-dock-item activate firefox",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu firefox",
+    "tooltip": true
+  },
+  "custom/files": {
+    "exec": "/usr/local/bin/glassos-dock-item state files",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "/usr/local/bin/glassos-dock-item activate files",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu files",
+    "tooltip": true
+  },
+  "custom/terminal": {
+    "exec": "/usr/local/bin/glassos-dock-item state terminal",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "/usr/local/bin/glassos-dock-item activate terminal",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu terminal",
+    "tooltip": true
+  },
+  "custom/appcenter": {
+    "exec": "/usr/local/bin/glassos-dock-item state appcenter",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "/usr/local/bin/glassos-dock-item activate appcenter",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu appcenter",
+    "tooltip": true
+  },
+  "custom/settings": {
+    "exec": "/usr/local/bin/glassos-dock-item state settings",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "/usr/local/bin/glassos-dock-item activate settings",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu settings",
+    "tooltip": true
+  },
+  "custom/gaming": {
+    "exec": "/usr/local/bin/glassos-dock-item state gaming",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "/usr/local/bin/glassos-dock-item activate gaming",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu gaming",
+    "tooltip": true
+  },
+  "custom/windows": {
+    "exec": "/usr/local/bin/glassos-dock-item state windows",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "/usr/local/bin/glassos-dock-item activate windows",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu windows",
+    "tooltip": true
+  },
+  "custom/power": {
+    "exec": "/usr/local/bin/glassos-dock-item state power",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "/usr/local/bin/glassos-dock-item activate power",
+    "on-click-right": "/usr/local/bin/glassos-dock-item menu power",
+    "tooltip": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.71.2"
+  },
+  "ReportID": "019eeec8-0bb2-7eb7-b6b4-88417d897ea1",
+  "CreatedAt": "2026-06-22T15:32:28.1469645+05:30",
+  "ArtifactID": "sha256:b20205e74fbe1fa37ad6c207a5a7a9f5c0cb174ae49482ede7a44736b2a7afbb",
+  "ArtifactName": "F:/iso-work/nextstep-desktop-github",
+  "ArtifactType": "repository",
+  "Metadata": {
+    "Branch": "main",
+    "Commit": "7e021ba2088592728fd68359bc2ab3afec102869",
+    "CommitMsg": "R15: Integrate FMHY tools (fastfetch config, btop monitor, albert Spotlight launcher)",
+    "Author": "NextStep Developer \u003cnextstep@localhost\u003e",
+    "Committer": "NextStep Developer \u003cnextstep@localhost\u003e"
+  }
+}

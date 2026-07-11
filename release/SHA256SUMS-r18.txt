@@ -1,0 +1,2 @@
+d19f4224fa63054c823d45ab9b7968ce1ecf4d02655055c8766126f13725370e  NextStep-Desktop-2026.06.30-r18-EFI-Installer-Fixed-x86_64.iso
+

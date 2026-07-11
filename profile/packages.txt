@@ -60,6 +60,23 @@ cinnamon-translations
 cinnamon-screensaver
 lightdm
 lightdm-slick-greeter
+hyprland
+hyprpaper
+swww
+waybar
+swaync
+nwg-dock-hyprland
+nwg-drawer
+xdg-desktop-portal-hyprland
+qt5-wayland
+qt6-wayland
+qt5ct
+qt6ct
+kvantum
+kvantum-qt5
+brightnessctl
+grim
+slurp
 network-manager-applet
 zenity
 nemo
@@ -75,6 +92,8 @@ seahorse
 file-roller
 papirus-icon-theme
 plank
+conky
+playerctl
 sound-theme-freedesktop
 accountsservice
 xdg-desktop-portal
@@ -106,6 +125,7 @@ libva-utils
 vulkan-tools
 mesa-utils
 ffmpeg
+mpv
 
 # Input and latency
 libinput
@@ -124,14 +144,15 @@ iwd
 bluez
 bluez-utils
 ntfs-3g
-ntfsprogs
 exfatprogs
+dosfstools
 gvfs
 udisks2
 upower
 
 # Lightweight default apps
 firefox
+ollama
 hunspell
 hunspell-en_us
 keepassxc
@@ -190,5 +211,4 @@ man-db
 man-pages
 fastfetch
 btop
-albert
-
+rofi

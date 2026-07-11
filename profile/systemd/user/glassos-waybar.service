@@ -1,0 +1,12 @@
+[Unit]
+Description=GlassOS top bar
+PartOf=glassos-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/waybar --config /etc/xdg/waybar/glassos-config.jsonc --style /etc/xdg/waybar/glassos-style.css
+Restart=on-failure
+
+[Install]
+WantedBy=glassos-session.target

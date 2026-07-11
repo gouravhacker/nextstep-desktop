@@ -1,0 +1,72 @@
+{
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "top",
+  "layer-shell": true,
+  "fit-to-screen": false,
+  "control-center-width": 420,
+  "control-center-height": 720,
+  "control-center-margin-top": 64,
+  "control-center-margin-right": 16,
+  "control-center-margin-bottom": 16,
+  "notification-window-width": 360,
+  "notification-2fa-action": true,
+  "timeout": 8,
+  "timeout-low": 4,
+  "timeout-critical": 0,
+  "widgets": ["title", "notifications", "mpris", "dnd", "buttons-grid"],
+  "widget-config": {
+    "title": {
+      "text": "GlassOS Notification Center",
+      "clear-all-button": true,
+      "button-text": "Clear"
+    },
+    "dnd": {
+      "text": "Do Not Disturb"
+    },
+    "mpris": {
+      "image-size": 84,
+      "image-radius": 14
+    },
+    "buttons-grid": {
+      "actions": [
+        {
+          "label": "WiFi",
+          "type": "toggle",
+          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli radio wifi on || nmcli radio wifi off'",
+          "update-command": "sh -c '[[ $(nmcli radio wifi) == \"enabled\" ]] && echo true || echo false'"
+        },
+        {
+          "label": "Bluetooth",
+          "type": "toggle",
+          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && bluetoothctl power on || bluetoothctl power off'",
+          "update-command": "sh -c '[[ $(bluetoothctl show | awk \"/Powered:/ {print tolower(\\$2)}\" | head -n1) == \"yes\" ]] && echo true || echo false'"
+        },
+        {
+          "label": "Air",
+          "type": "toggle",
+          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli radio all off || nmcli radio all on'",
+          "update-command": "sh -c '[[ $(nmcli radio all | tail -n1) == \"disabled\" ]] && echo true || echo false'"
+        },
+        {
+          "label": "Game",
+          "type": "toggle",
+          "command": "sh -c '/usr/local/bin/nextstep-gaming-mode toggle >/dev/null 2>&1'"
+        },
+        {
+          "label": "Shot",
+          "command": "sh -c 'grim -g \"$(slurp)\" - | wl-copy'"
+        },
+        {
+          "label": "Lock",
+          "command": "loginctl lock-session"
+        },
+        {
+          "label": "Power",
+          "command": "/usr/local/bin/glassos-power-menu"
+        }
+      ]
+    }
+  }
+}

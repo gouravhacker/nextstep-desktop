@@ -23,10 +23,15 @@ and practical compatibility with Linux, Windows, and Android applications.
 
 Download the latest release from the repository's **Releases** page.
 
-The current audited image is the r15 UEFI release. It includes WhiteSur Light
-and Dark, the embedded
-offline installer and an `Install alongside Windows (dual boot)` option for a prepared Linux
-root partition and an existing EFI System Partition.
+The source tree contains the repaired r15-era installer, theme, and dual-boot
+work, but the only local ISO artifacts currently present in
+`F:\iso-work\NextStep-Desktop-Release` are legacy `r8` through `r11` images.
+Those older images are preserved for reference and checksum verification only.
+A corrected current ISO must be rebuilt from this repository before publishing
+or writing a new installer USB.
+
+See [release/ARTIFACT_STATUS.md](release/ARTIFACT_STATUS.md) for the current
+local artifact inventory and verified hashes.
 
 GitHub limits each release asset to 2 GiB, so the physical-install ISO is
 published as three numbered parts. Download every part plus

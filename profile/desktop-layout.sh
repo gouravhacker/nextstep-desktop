@@ -39,22 +39,19 @@ if [[ "${INCLUDE_INSTALLER}" == "1" || ( -z "${ROOT}" && -d /run/archiso ) ]]; t
 fi
 write_launcher applications.desktop \
   "Applications" "Open the application menu" \
-  "xdotool key Super_L" nextstep-apps
+  glassos-open-drawer nextstep-apps
 write_launcher files.desktop \
   "Files" "Browse files and connected drives" \
-  nemo nextstep-files
-write_launcher browser.desktop \
-  "Firefox" "Browse the web" \
-  firefox nextstep-browser
+  nemo system-file-manager
 write_launcher app-store.desktop \
   "App Store" "Find and install applications" \
-  gnome-software nextstep-store
+  glassos-open-app-center system-software-install
+write_launcher local-ai.desktop \
+  "NextStep AI" "Use local models or an optional cloud AI provider" \
+  nextstep-local-ai nextstep-ai
 write_launcher control-center.desktop \
   "Control Center" "Personalize the desktop and system" \
-  nextstep-customize nextstep-control
-write_launcher windows-apps.desktop \
-  "Windows Apps" "Install supported EXE and MSI applications" \
-  nextstep-windows-apps nextstep-windows
+  glassos-control-center nextstep-control
 write_launcher hardware-drivers.desktop \
   "Hardware Drivers" "Inspect and install native hardware drivers" \
   nextstep-driver-center nextstep-drivers
@@ -63,23 +60,23 @@ install -d -m0755 "${SKEL_PLANK}/launchers"
 install -Dm0644 /dev/stdin "${SKEL_PLANK}/settings" <<'EOF'
 [PlankDockPreferences]
 CurrentWorkspaceOnly=false
-DockItems=applications.dockitem;;files.dockitem;;browser.dockitem;;store.dockitem;;settings.dockitem
+DockItems=applications.dockitem;;files.dockitem;;browser.dockitem;;terminal.dockitem;;ai.dockitem;;store.dockitem;;settings.dockitem
 HideDelay=0
 HideMode=1
-IconSize=52
+IconSize=48
 ItemsAlignment=center
-LockItems=false
+LockItems=true
 Monitor=
 Offset=0
-PinnedOnly=false
+PinnedOnly=true
 Position=3
 PressureReveal=false
 ShowDockItem=false
-Theme=Default
+Theme=GlassOS
 TooltipsEnabled=true
 UnhideDelay=0
 ZoomEnabled=true
-ZoomPercent=120
+ZoomPercent=112
 EOF
 install -Dm0644 /dev/stdin "${SKEL_PLANK}/launchers/applications.dockitem" <<'EOF'
 [PlankItemsDockItemPreferences]
@@ -93,9 +90,17 @@ install -Dm0644 /dev/stdin "${SKEL_PLANK}/launchers/browser.dockitem" <<'EOF'
 [PlankItemsDockItemPreferences]
 Launcher=file:///usr/share/applications/firefox.desktop
 EOF
+install -Dm0644 /dev/stdin "${SKEL_PLANK}/launchers/terminal.dockitem" <<'EOF'
+[PlankItemsDockItemPreferences]
+Launcher=file:///usr/share/applications/org.gnome.Terminal.desktop
+EOF
+install -Dm0644 /dev/stdin "${SKEL_PLANK}/launchers/ai.dockitem" <<'EOF'
+[PlankItemsDockItemPreferences]
+Launcher=file:///usr/share/applications/nextstep-local-ai.desktop
+EOF
 install -Dm0644 /dev/stdin "${SKEL_PLANK}/launchers/store.dockitem" <<'EOF'
 [PlankItemsDockItemPreferences]
-Launcher=file:///usr/share/applications/org.gnome.Software.desktop
+Launcher=file:///usr/share/applications/glassos-app-center.desktop
 EOF
 install -Dm0644 /dev/stdin "${SKEL_PLANK}/launchers/settings.dockitem" <<'EOF'
 [PlankItemsDockItemPreferences]

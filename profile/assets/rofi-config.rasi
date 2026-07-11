@@ -1,0 +1,11 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    display-drun: "Applications";
+    display-run: "Commands";
+    display-window: "Windows";
+    drun-display-format: "{name}";
+    font: "Noto Sans 12";
+}
+
+@theme "/usr/share/rofi/themes/nextstep-spotlight.rasi"

@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.70.0"
+  },
+  "ReportID": "019f105a-ead3-71fc-9609-4c64d81fe0db",
+  "CreatedAt": "2026-06-29T04:00:21.6511303+05:30",
+  "ArtifactName": "nextstep-live",
+  "ArtifactType": "filesystem"
+}

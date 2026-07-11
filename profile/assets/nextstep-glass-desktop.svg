@@ -1,131 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
   <defs>
-    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f9fbff"/>
-      <stop offset="0.45" stop-color="#edf6ff"/>
-      <stop offset="1" stop-color="#fff2eb"/>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="0.42" stop-color="#eaf4ff"/>
+      <stop offset="0.74" stop-color="#f3efff"/>
+      <stop offset="1" stop-color="#fff1ed"/>
     </linearGradient>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#85ddff"/>
-      <stop offset="0.5" stop-color="#1478ff"/>
-      <stop offset="1" stop-color="#064bd8"/>
+    <linearGradient id="blue-flow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#83d9ff" stop-opacity="0.8"/>
+      <stop offset="0.48" stop-color="#397cff" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#8068e8" stop-opacity="0.4"/>
     </linearGradient>
-    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff6aa7"/>
-      <stop offset="1" stop-color="#7c4dff"/>
+    <linearGradient id="coral-flow" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb8cc" stop-opacity="0.68"/>
+      <stop offset="0.48" stop-color="#d5b9ff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#9edfff" stop-opacity="0.22"/>
     </linearGradient>
-    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#63f0a7"/>
-      <stop offset="1" stop-color="#14b86e"/>
+    <linearGradient id="highlight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffd76a"/>
-      <stop offset="1" stop-color="#ff6b3d"/>
-    </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#1f3150" flood-opacity="0.18"/>
+    <filter id="blur-strong" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="74"/>
     </filter>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="26"/>
+    <filter id="blur-soft" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="28"/>
     </filter>
-    <style>
-      .card { fill: rgba(255,255,255,0.82); stroke: rgba(135,154,184,0.35); stroke-width: 2; }
-      .label { font: 600 42px Inter, Noto Sans, sans-serif; fill: #213047; }
-      .small { font: 500 30px Inter, Noto Sans, sans-serif; fill: #59687c; }
-      .white { fill: #fff; }
-    </style>
   </defs>
-  <rect width="3840" height="2160" fill="url(#page)"/>
-  <circle cx="820" cy="400" r="560" fill="#cdeeff" opacity="0.7" filter="url(#soft)"/>
-  <circle cx="2960" cy="410" r="520" fill="#ffc6da" opacity="0.45" filter="url(#soft)"/>
-  <circle cx="2600" cy="1660" r="660" fill="#8fd1ff" opacity="0.42" filter="url(#soft)"/>
 
-  <rect x="80" y="80" width="1020" height="520" rx="56" fill="url(#pink)" filter="url(#shadow)"/>
-  <rect x="128" y="128" width="420" height="122" rx="50" fill="#ffffff" opacity="0.22"/>
-  <circle cx="200" cy="190" r="42" fill="#ffd9e7"/>
-  <circle cx="292" cy="190" r="42" fill="#b5e8ff"/>
-  <circle cx="384" cy="190" r="42" fill="#ffe3a4"/>
-  <rect x="140" y="370" width="700" height="74" rx="37" fill="#15233c" opacity="0.48"/>
-  <text x="178" y="422" class="white" font-family="Inter, Noto Sans, sans-serif" font-size="32" font-weight="700">Game Overlay</text>
+  <rect width="3840" height="2160" fill="url(#base)"/>
 
-  <rect x="1160" y="80" width="1500" height="250" rx="54" class="card" filter="url(#shadow)"/>
-  <g transform="translate(1240 132)">
-    <rect width="142" height="116" rx="26" fill="#44a4ff"/>
-    <rect x="172" width="142" height="116" rx="26" fill="#cc52eb"/>
-    <rect x="344" width="142" height="116" rx="26" fill="#ff4f86"/>
-    <rect x="516" width="142" height="116" rx="26" fill="#ff783f"/>
-    <rect x="688" width="142" height="116" rx="26" fill="#ffd43f"/>
-    <rect x="860" width="142" height="116" rx="26" fill="#21c874"/>
-    <rect x="1032" width="142" height="116" rx="26" fill="#aeb8c7"/>
-  </g>
-  <text x="1460" y="288" class="small">Color folders, symbols, and quick actions</text>
+  <path
+    d="M-360 1640 C360 1240 840 1490 1430 1120
+       C2010 760 2470 520 4200 760 L4200 2280 L-360 2280 Z"
+    fill="url(#blue-flow)" filter="url(#blur-strong)" opacity="0.82"/>
+  <path
+    d="M-420 1010 C470 690 940 570 1580 820
+       C2340 1110 2890 1480 4260 1070 L4260 2280 L-420 2280 Z"
+    fill="url(#coral-flow)" filter="url(#blur-strong)" opacity="0.78"/>
 
-  <rect x="2740" y="80" width="1020" height="520" rx="56" fill="url(#blue)" filter="url(#shadow)"/>
-  <circle cx="2950" cy="214" r="92" fill="#ffffff" opacity="0.16"/>
-  <circle cx="3340" cy="235" r="108" fill="#ffffff" opacity="0.12"/>
-  <rect x="2860" y="290" width="260" height="144" rx="42" fill="#ffffff" opacity="0.18"/>
-  <rect x="3160" y="290" width="260" height="144" rx="42" fill="#ffffff" opacity="0.18"/>
-  <rect x="3460" y="290" width="170" height="144" rx="42" fill="#ffffff" opacity="0.18"/>
-  <text x="2920" y="520" class="white" font-family="Inter, Noto Sans, sans-serif" font-size="42" font-weight="700">Control Center</text>
-
-  <rect x="80" y="660" width="1020" height="460" rx="56" class="card" filter="url(#shadow)"/>
-  <g transform="translate(170 760)">
-    <rect width="170" height="170" rx="44" fill="#e9f5ff"/>
-    <rect x="215" width="170" height="170" rx="44" fill="#cbebff"/>
-    <rect x="430" width="170" height="170" rx="44" fill="#dbe8ff"/>
-    <rect x="645" width="170" height="170" rx="44" fill="#fff0d7"/>
-  </g>
-  <text x="420" y="1042" class="label">New design</text>
-
-  <rect x="1160" y="660" width="1500" height="600" rx="60" fill="url(#blue)" filter="url(#shadow)"/>
-  <path d="M1200 1120 C1580 700 2040 670 2620 760" fill="none" stroke="#ffffff" stroke-width="8" opacity="0.5"/>
-  <path d="M1260 1200 C1660 900 2070 1180 2600 880" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.32"/>
-  <text x="1560" y="1015" fill="#ffffff" font-family="Inter, Noto Sans, sans-serif" font-size="210" font-weight="750" opacity="0.92">NextStep</text>
-  <text x="1780" y="1118" fill="#e8f6ff" font-family="Inter, Noto Sans, sans-serif" font-size="48" font-weight="650">glass desktop</text>
-
-  <rect x="2740" y="660" width="1020" height="460" rx="56" class="card" filter="url(#shadow)"/>
-  <rect x="3020" y="742" width="460" height="210" rx="42" fill="#ffffff"/>
-  <text x="3098" y="820" font-family="Inter, Noto Sans, sans-serif" font-size="32" font-weight="800" fill="#182236">Live Activity</text>
-  <rect x="3098" y="858" width="300" height="18" rx="9" fill="#2bd67b"/>
-  <text x="3070" y="1042" class="label">Live Activities</text>
-
-  <g filter="url(#shadow)">
-    <rect x="80" y="1200" width="500" height="420" rx="54" class="card"/>
-    <rect x="190" y="1290" width="180" height="180" rx="54" fill="url(#orange)"/>
-    <path d="M292 1328 C350 1370 350 1430 292 1472 C234 1430 234 1370 292 1328 Z" fill="#ffffff" opacity="0.9"/>
-    <text x="252" y="1545" class="label">Games</text>
-    <rect x="620" y="1200" width="500" height="420" rx="54" class="card"/>
-    <rect x="730" y="1290" width="180" height="180" rx="54" fill="url(#green)"/>
-    <path d="M768 1360 C806 1438 842 1474 920 1512" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
-    <text x="792" y="1545" class="label">Phone</text>
-  </g>
-
-  <g filter="url(#shadow)">
-    <rect x="2740" y="1200" width="500" height="420" rx="54" class="card"/>
-    <rect x="2852" y="1290" width="180" height="180" rx="54" fill="#17213a"/>
-    <path d="M2894 1325 L2942 1362 L2990 1325 L2990 1470 L2942 1434 L2894 1470 Z" fill="#7e65ff"/>
-    <path d="M2990 1325 L3038 1362 L3086 1325 L3086 1470 L3038 1434 L2990 1470 Z" fill="#ff6fa7"/>
-    <text x="2870" y="1545" class="label">Journal</text>
-    <rect x="3260" y="1200" width="500" height="420" rx="54" class="card"/>
-    <rect x="3372" y="1290" width="180" height="180" rx="54" fill="url(#blue)"/>
-    <path d="M3414 1468 L3414 1330 L3482 1410 L3550 1330 L3550 1468" fill="none" stroke="#75ffcb" stroke-width="26" stroke-linejoin="round"/>
-    <text x="3396" y="1545" class="label">Metal</text>
-  </g>
-
-  <rect x="1160" y="1350" width="1500" height="210" rx="54" class="card" filter="url(#shadow)"/>
-  <circle cx="1280" cy="1455" r="58" fill="#167aff"/>
-  <circle cx="1425" cy="1455" r="58" fill="#0e78ff"/>
-  <circle cx="1570" cy="1455" r="58" fill="#3859ff"/>
-  <circle cx="1715" cy="1455" r="58" fill="#15b8ff"/>
-  <circle cx="1860" cy="1455" r="58" fill="#13c997"/>
-  <circle cx="2005" cy="1455" r="58" fill="#00a2ff"/>
-  <text x="1420" y="1532" class="small">Shortcuts automations</text>
-
-  <rect x="1160" y="1680" width="1500" height="270" rx="70" fill="url(#blue)" filter="url(#shadow)"/>
-  <rect x="1260" y="1762" width="720" height="106" rx="53" fill="#ffffff" opacity="0.78"/>
-  <text x="1336" y="1829" font-family="Inter, Noto Sans, sans-serif" font-size="40" font-weight="650" fill="#37506e">Spotlight Search</text>
-  <circle cx="2070" cy="1815" r="55" fill="#ffffff" opacity="0.55"/>
-  <circle cx="2210" cy="1815" r="55" fill="#ffffff" opacity="0.55"/>
-  <circle cx="2350" cy="1815" r="55" fill="#ffffff" opacity="0.55"/>
-  <circle cx="2490" cy="1815" r="55" fill="#ffffff" opacity="0.55"/>
+  <path
+    d="M-240 1800 C590 1330 1110 1630 1770 1260
+       C2450 880 3010 760 4130 940"
+    fill="none" stroke="url(#highlight)" stroke-width="86"
+    stroke-linecap="round" filter="url(#blur-soft)" opacity="0.7"/>
+  <path
+    d="M-160 1410 C560 1080 1030 1030 1640 1250
+       C2310 1490 2920 1510 4040 1130"
+    fill="none" stroke="#ffffff" stroke-width="22"
+    stroke-linecap="round" filter="url(#blur-soft)" opacity="0.32"/>
 </svg>

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+cat <<'JSON'
+{
+  "blockdevices": [
+    {
+      "path": "/dev/nvme0n1",
+      "size": 1000204886016,
+      "model": "Reference NVMe SSD",
+      "type": "disk",
+      "rm": false,
+      "pkname": null,
+      "fstype": null,
+      "label": null,
+      "parttype": null,
+      "mountpoints": [null],
+      "children": [
+        {
+          "path": "/dev/nvme0n1p1",
+          "size": 1073741824,
+          "model": null,
+          "type": "part",
+          "rm": false,
+          "pkname": "/dev/nvme0n1",
+          "fstype": "vfat",
+          "label": "SYSTEM",
+          "parttype": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+          "mountpoints": [null]
+        },
+        {
+          "path": "/dev/nvme0n1p2",
+          "size": 600000000000,
+          "model": null,
+          "type": "part",
+          "rm": false,
+          "pkname": "/dev/nvme0n1",
+          "fstype": "ntfs",
+          "label": "Windows",
+          "parttype": "e3c9e316-0b5c-4db8-817d-f92df00215ae",
+          "mountpoints": [null]
+        },
+        {
+          "path": "/dev/nvme0n1p3",
+          "size": 250000000000,
+          "model": null,
+          "type": "part",
+          "rm": false,
+          "pkname": "/dev/nvme0n1",
+          "fstype": "ext4",
+          "label": "NextStep",
+          "parttype": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+          "mountpoints": [null]
+        }
+      ]
+    }
+  ]
+}
+JSON

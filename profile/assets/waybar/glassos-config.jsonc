@@ -1,0 +1,85 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 40,
+  "spacing": 10,
+  "margin-top": 12,
+  "margin-left": 16,
+  "margin-right": 16,
+  "modules-left": ["custom/status", "custom/logo", "custom/workspace"],
+  "modules-center": ["hyprland/window", "custom/mode"],
+  "modules-right": ["network", "pulseaudio", "backlight", "battery", "cpu", "memory", "custom/notifications", "clock", "custom/control", "custom/power"],
+  "custom/status": {
+    "format": "Live",
+    "tooltip": false
+  },
+  "custom/logo": {
+    "format": "INFINITY",
+    "tooltip": false
+  },
+  "custom/workspace": {
+    "exec": "/usr/local/bin/glassos-workspace-status",
+    "return-type": "json",
+    "interval": 2
+  },
+  "custom/mode": {
+    "exec": "/usr/local/bin/glassos-mode-status",
+    "return-type": "json",
+    "interval": 2,
+    "tooltip": false
+  },
+  "network": {
+    "format-wifi": "NET {essid}",
+    "format-ethernet": "NET wired",
+    "format-disconnected": "NET offline",
+    "tooltip-format": "{ifname} {ipaddr}/{cidr}",
+    "on-click": "/usr/local/bin/glassos-control-center"
+  },
+  "pulseaudio": {
+    "format": "VOL {volume}%",
+    "format-muted": "VOL muted",
+    "on-click": "/usr/local/bin/glassos-control-center"
+  },
+  "backlight": {
+    "format": "BRT {percent}%",
+    "on-click": "/usr/local/bin/glassos-control-center"
+  },
+  "battery": {
+    "format": "BAT {capacity}%",
+    "format-charging": "BAT {capacity}%+",
+    "format-plugged": "AC",
+    "states": {
+      "warning": 25,
+      "critical": 12
+    },
+    "on-click": "/usr/local/bin/glassos-control-center"
+  },
+  "cpu": {
+    "format": "CPU {usage}%",
+    "interval": 2
+  },
+  "memory": {
+    "format": "RAM {}%"
+  },
+  "custom/notifications": {
+    "format": "Notify",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "tooltip": false
+  },
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip-format": "{:%A, %d %B %Y}",
+    "on-click": "notify-send 'GlassOS Calendar' \"$(date '+%A, %d %B %Y')\""
+  },
+  "custom/control": {
+    "format": "Control",
+    "on-click": "/usr/local/bin/glassos-control-center",
+    "tooltip": false
+  },
+  "custom/power": {
+    "format": "Power",
+    "on-click": "/usr/local/bin/glassos-power-menu",
+    "tooltip": false
+  }
+}

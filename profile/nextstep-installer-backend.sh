@@ -144,10 +144,13 @@ close_install_mapper() {
 }
 
 cleanup_mounts() {
-  set +e
-  trap - ERR
-  unmount_install_tree
-  close_install_mapper
+  (
+    set +e
+    trap - ERR
+    unmount_install_tree
+    close_install_mapper
+    exit 0
+  )
 }
 
 restore_efi_backups() {
@@ -169,7 +172,54 @@ fail() {
   rm -f "${CONFIG}" "${FALLBACK_BACKUP}" "${LOADER_BACKUP}"
   exit 1
 }
-trap 'fail "${CURRENT_PHASE} could not finish (internal line ${LINENO})"' ERR
+
+handle_error() {
+  local status="$?" line="$1"
+  trap - ERR
+  printf 'ERROR: phase=%s status=%s line=%s\n' \
+    "${CURRENT_PHASE}" "${status}" "${line}" >&2
+  fail "${CURRENT_PHASE} could not finish. Installation was safely stopped at the current step."
+}
+trap 'handle_error "${LINENO}"' ERR
+
+require_commands() {
+  local command missing=()
+  for command in "$@"; do
+    command -v "${command}" >/dev/null 2>&1 || missing+=("${command}")
+  done
+  ((${#missing[@]} == 0)) ||
+    fail "the live USB is missing required installer tools: ${missing[*]}"
+}
+
+filesystem_available() {
+  local fs="$1"
+
+  grep -qw "${fs}" /proc/filesystems && return 0
+  if [[ "${fs}" == "vfat" ]]; then
+    modprobe fat 2>/dev/null || true
+    modprobe nls_cp437 2>/dev/null || true
+    modprobe nls_iso8859-1 2>/dev/null || true
+  fi
+  modprobe "${fs}" 2>/dev/null || true
+  grep -qw "${fs}" /proc/filesystems
+}
+
+ensure_filesystem_support() {
+  local fs="$1"
+  local label="$2"
+
+  filesystem_available "${fs}" ||
+    fail "the live USB cannot mount ${label}; ${fs} filesystem support is missing. Recreate the bootable USB from the latest ISO and boot it in UEFI mode."
+}
+
+mount_efi_partition() {
+  local partition="$1"
+
+  ensure_filesystem_support vfat "the EFI System Partition"
+  mount -t vfat "${partition}" /mnt/boot/efi 2>/dev/null ||
+    mount "${partition}" /mnt/boot/efi 2>/dev/null ||
+    fail "the EFI System Partition could not be mounted as FAT32. Select the real Windows EFI partition, or recreate the USB from the latest ISO if this message appears on a valid EFI partition."
+}
 
 read_json_default() {
   python - "${CONFIG}" "$1" "$2" <<'PY'
@@ -287,7 +337,7 @@ install_offline_system() {
   install -Dm0644 /dev/stdin /mnt/etc/lightdm/lightdm.conf.d/90-nextstep-cinnamon.conf <<'EOF'
 [Seat:*]
 greeter-session=lightdm-slick-greeter
-user-session=cinnamon
+user-session=hyprland
 EOF
 
   install -d /mnt/var/cache/pacman/pkg
@@ -303,12 +353,10 @@ install_online_system() {
 }
 
 INSTALL_MODE="$(read_json_default install_mode erase)"
-INSTALL_SOURCE="$(read_json_default install_source auto)"
+INSTALL_SOURCE="$(read_json_default install_source offline)"
 DISK="$(read_json_default disk "")"
 ROOT_PART="$(read_json_default root_partition "")"
 EFI_PART="$(read_json_default efi_partition "")"
-WINDOWS_PART="$(read_json_default windows_partition "")"
-NEXTSTEP_SIZE_GB="$(read_json_default nextstep_size_gb 0)"
 USERNAME="$(read_json_default username "")"
 FULL_NAME="$(read_json_default full_name "")"
 HOSTNAME="$(read_json_default hostname "")"
@@ -318,7 +366,7 @@ TIMEZONE="$(read_json_default timezone UTC)"
 ENCRYPT="$(read_json_default encrypt True)"
 SECURE_BOOT="$(read_json_default secure_boot False)"
 
-[[ "${INSTALL_MODE}" == "erase" || "${INSTALL_MODE}" == "manual" || "${INSTALL_MODE}" == "auto_dual" ]] ||
+[[ "${INSTALL_MODE}" == "erase" || "${INSTALL_MODE}" == "manual" ]] ||
   fail "the installation mode is invalid"
 [[ "${INSTALL_SOURCE}" == "auto" || "${INSTALL_SOURCE}" == "online" ||
   "${INSTALL_SOURCE}" == "offline" ]] || fail "the installer source is invalid"
@@ -361,6 +409,31 @@ FORMAT_EFI=0
 LIVE_SOURCE="$(findmnt -nro SOURCE /run/archiso/bootmnt 2>/dev/null || true)"
 LIVE_PARENT="$(parent_disk "${LIVE_SOURCE}" 2>/dev/null || true)"
 
+progress 1 "Checking the installer and storage tools"
+require_commands \
+  python flock findmnt lsblk blockdev wipefs sgdisk partprobe udevadm \
+  swapoff mkfs.btrfs btrfs mount umount rsync genfstab arch-chroot pacman \
+  modprobe
+if [[ "${BIOS_MODE}" -eq 0 ]]; then
+  require_commands mkfs.fat
+fi
+if [[ "${ENCRYPT}" == "True" ]]; then
+  require_commands cryptsetup
+fi
+if [[ "${INSTALL_SOURCE}" == "online" || "${INSTALL_SOURCE}" == "auto" ]]; then
+  require_commands pacstrap
+fi
+grep -Eq '^[[:space:]]*SigLevel[[:space:]]*=[[:space:]]*Never([[:space:]]|$)' \
+  /etc/pacman.conf &&
+  fail "package signature verification is disabled in the live image"
+[[ -x /usr/bin/pacman && -d /var/lib/pacman/local &&
+  -f /opt/nextstep-os/packages.txt ]] ||
+  fail "the included offline system is incomplete"
+ensure_filesystem_support btrfs "the Btrfs root filesystem"
+if [[ "${BIOS_MODE}" -eq 0 ]]; then
+  ensure_filesystem_support vfat "the EFI System Partition"
+fi
+
 if [[ "${INSTALL_MODE}" == "erase" ]]; then
   [[ -b "${DISK}" ]] || fail "the selected disk is unavailable"
   [[ "$(lsblk -ndo TYPE "${DISK}")" == "disk" ]] ||
@@ -399,85 +472,6 @@ if [[ "${INSTALL_MODE}" == "erase" ]]; then
   fi
   partprobe "${DISK}"
   udevadm settle
-elif [[ "${INSTALL_MODE}" == "auto_dual" ]]; then
-  [[ -b "${WINDOWS_PART}" ]] || fail "the selected Windows partition is unavailable"
-  [[ "$(lsblk -ndo FSTYPE "${WINDOWS_PART}" | tr '[:upper:]' '[:lower:]')" == "ntfs" ]] ||
-    fail "the selected Windows partition does not use the NTFS filesystem"
-  DISK="$(parent_disk "${WINDOWS_PART}")" ||
-    fail "the parent disk for the Windows partition was not found"
-  [[ -z "${LIVE_PARENT}" || "${DISK}" != "${LIVE_PARENT}" ]] ||
-    fail "the live USB cannot be selected"
-  DISK_NAME="$(basename "${DISK}")"
-  [[ ! "${DISK_NAME}" =~ ^(zram|loop|ram|sr|fd) ]] ||
-    fail "virtual memory, loop, and optical devices cannot be installation targets"
-
-  PART_NUM="$(lsblk -ndo PARTN "${WINDOWS_PART}")"
-  [[ -n "${PART_NUM}" ]] || fail "could not determine partition number for ${WINDOWS_PART}"
-
-  PARTITION_TABLE="$(lsblk -ndo PTTYPE "${DISK}" | head -n1)"
-  [[ "${PARTITION_TABLE}" == "gpt" ]] || fail "automatic alongside installation is only supported on GPT disks"
-
-  current_win_size_bytes="$(blockdev --getsize64 "${WINDOWS_PART}")"
-  carve_bytes=$((NEXTSTEP_SIZE_GB * 1024 * 1024 * 1024))
-  new_win_size_bytes=$((current_win_size_bytes - carve_bytes))
-
-  [[ "${carve_bytes}" -ge 42949672960 ]] || fail "NextStep space must be at least 40 GB"
-  [[ "${new_win_size_bytes}" -ge 21474836480 ]] || fail "Windows partition would be left with less than 20 GB"
-
-  if [[ "${BIOS_MODE}" -eq 0 && -z "${EFI_PART}" ]]; then
-    EFI_PART="$(lsblk -npo PATH,PARTTYPE "${DISK}" | grep -i "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" | head -n1 | awk '{print $1}')"
-    if [[ -z "${EFI_PART}" ]]; then
-      EFI_PART="$(lsblk -npo PATH,FSTYPE,PARTLABEL "${DISK}" | grep -E -i 'vfat|fat32' | grep -i 'efi' | head -n1 | awk '{print $1}')"
-    fi
-    [[ -n "${EFI_PART}" ]] || fail "could not locate the EFI System Partition on ${DISK}"
-  fi
-
-  select_install_source
-  swapoff -a || true
-  ensure_install_resources_available
-  unmount_device "${WINDOWS_PART}"
-  [[ -n "${EFI_PART}" ]] && unmount_device "${EFI_PART}"
-
-  progress 3 "Resizing NTFS filesystem on ${WINDOWS_PART}"
-  if ! yes y | ntfsresize -f -s "${new_win_size_bytes}" "${WINDOWS_PART}"; then
-    fail "could not shrink the Windows NTFS filesystem"
-  fi
-
-  progress 4 "Shrinking partition and creating NextStep volume on ${DISK}"
-  START_SECTOR="$(sgdisk -i "${PART_NUM}" "${DISK}" | grep "First sector:" | awk '{print $3}')"
-  [[ -n "${START_SECTOR}" ]] || fail "could not determine start sector of ${WINDOWS_PART}"
-
-  sector_size="$(blockdev --getss "${DISK}")"
-  [[ -n "${sector_size}" && "${sector_size}" -gt 0 ]] || sector_size=512
-
-  new_win_size_sectors=$((new_win_size_bytes / sector_size))
-  NEW_END_SECTOR=$((START_SECTOR + new_win_size_sectors - 1))
-
-  if ! sgdisk -d "${PART_NUM}" \
-              -n "${PART_NUM}:${START_SECTOR}:${NEW_END_SECTOR}" \
-              -t "${PART_NUM}:0700" \
-              -c "${PART_NUM}:Windows" \
-              -n 0:$((NEW_END_SECTOR + 1)):0 \
-              -t 0:8300 \
-              -c 0:"NextStep-Install-ROOT" \
-              "${DISK}"; then
-    fail "failed to resize partitions using sgdisk"
-  fi
-
-  partprobe "${DISK}"
-  udevadm settle
-
-  ROOT_PART="$(lsblk -npo PATH,PARTLABEL "${DISK}" | grep -i "NextStep-Install-ROOT" | head -n1 | awk '{print $1}')"
-  [[ -b "${ROOT_PART}" ]] || fail "could not locate the new NextStep partition"
-
-  NEW_PART_NUM="$(lsblk -ndo PARTN "${ROOT_PART}")"
-  [[ -n "${NEW_PART_NUM}" ]] || fail "could not determine partition number of new NextStep partition"
-
-  sgdisk -c "${NEW_PART_NUM}:NextStep Desktop" "${DISK}"
-  partprobe "${DISK}"
-  udevadm settle
-
-  FORMAT_EFI=0
 else
   progress 3 "Validating the selected partitions"
   [[ -b "${ROOT_PART}" ]] || fail "the selected root partition is unavailable"
@@ -492,6 +486,19 @@ else
   ROOT_SIZE="$(blockdev --getsize64 "${ROOT_PART}")"
   [[ "${ROOT_SIZE}" -ge 32212254720 ]] ||
     fail "the root partition must be at least 30 GB"
+  ROOT_FS="$(lsblk -ndo FSTYPE "${ROOT_PART}" | tr '[:upper:]' '[:lower:]')"
+  case "${ROOT_FS}" in
+    ntfs|exfat|vfat|fat|fat32|bitlocker|bitlocker2)
+      fail "the selected root partition contains Windows or data files; create a Linux partition first"
+      ;;
+  esac
+  ROOT_PARTTYPE="$(lsblk -ndo PARTTYPE "${ROOT_PART}" | tr '[:upper:]' '[:lower:]')"
+  if [[ -n "${ROOT_PARTTYPE}" ]] &&
+    [[ ! "${ROOT_PARTTYPE}" =~ ^(0x)?83$ ]] &&
+    [[ "${ROOT_PARTTYPE}" != "0fc63daf-8483-4772-8e79-3d69d8477de4" ]] &&
+    [[ ! "${ROOT_FS}" =~ ^(btrfs|ext4|f2fs|xfs)$ ]]; then
+    fail "the selected root partition is not marked as a Linux partition"
+  fi
 
   if [[ "${BIOS_MODE}" -eq 0 ]]; then
     [[ -b "${EFI_PART}" ]] || fail "the selected EFI partition is unavailable"
@@ -563,9 +570,10 @@ mount -o noatime,compress=zstd,subvol=@snapshots "${ROOT_DEVICE}" /mnt/.snapshot
 if [[ "${BIOS_MODE}" -eq 0 ]]; then
   if [[ "${FORMAT_EFI}" -eq 1 ]]; then
     mkfs.fat -F32 -n NEXTSTEP "${EFI_PART}"
+    udevadm settle
   fi
   mkdir -p /mnt/boot/efi
-  mount -t vfat "${EFI_PART}" /mnt/boot/efi
+  mount_efi_partition "${EFI_PART}"
   if [[ "${ENCRYPT}" == "True" || "${SECURE_BOOT}" == "True" ]]; then
     EFI_FREE="$(df --output=avail -B1 /mnt/boot/efi | tail -n1 | tr -d ' ')"
     [[ "${EFI_FREE}" -ge 314572800 ]] ||
@@ -619,7 +627,8 @@ cp -a /opt/nextstep-os/. /mnt/opt/nextstep-os/
 for wallpaper in \
   nextstep-desktop.png \
   nextstep-light-desktop.svg \
-  nextstep-glass-desktop.svg; do
+  nextstep-glass-desktop.svg \
+  nextstep-night-desktop.svg; do
   if [[ -f "/usr/share/backgrounds/nextstep/${wallpaper}" ]]; then
     install -Dm0644 "/usr/share/backgrounds/nextstep/${wallpaper}" \
       "/mnt/usr/share/backgrounds/nextstep/${wallpaper}"
@@ -787,7 +796,7 @@ arch-chroot /mnt systemctl enable \
 install -Dm0644 /dev/stdin /mnt/etc/lightdm/lightdm.conf.d/90-nextstep-cinnamon.conf <<'EOF'
 [Seat:*]
 greeter-session=lightdm-slick-greeter
-user-session=cinnamon
+user-session=hyprland
 EOF
 rm -f /mnt/etc/lightdm/lightdm.conf.d/10-nextstep-live.conf
 rm -f /mnt/etc/sudoers.d/00-nextstep-live

@@ -57,10 +57,14 @@ systemctl enable firewalld.service
 systemctl enable apparmor.service
 systemctl enable auditd.service
 
+install -d -m0755 /etc/systemd/system-generators
+ln -sfn /dev/null \
+  /etc/systemd/system-generators/systemd-imds-generator
+
 install -Dm0644 /dev/stdin /etc/lightdm/lightdm.conf.d/90-nextstep-session.conf <<'EOF'
 [Seat:*]
 greeter-session=lightdm-slick-greeter
-user-session=cinnamon
+user-session=hyprland
 EOF
 
 echo "==> Installing first-login experience"
@@ -79,13 +83,36 @@ install -Dm0755 "${SCRIPT_DIR}/smart-priority.sh" /usr/local/sbin/nextstep-smart
 install -Dm0755 "${SCRIPT_DIR}/scheduler-control.sh" /usr/local/sbin/nextstep-scheduler
 install -Dm0755 "${SCRIPT_DIR}/desktop-layout.sh" /usr/local/sbin/nextstep-desktop-layout
 install -Dm0755 "${SCRIPT_DIR}/secure-boot-setup.sh" /usr/local/sbin/nextstep-secure-boot
+install -Dm0755 "${SCRIPT_DIR}/nextstep-local-ai.py" /usr/local/bin/nextstep-local-ai
+install -Dm0755 "${SCRIPT_DIR}/nextstep-live-wallpaper.py" /usr/local/bin/nextstep-live-wallpaper
+install -Dm0755 "${SCRIPT_DIR}/nextstep-widgets.sh" /usr/local/bin/nextstep-widgets
+install -Dm0755 "${SCRIPT_DIR}/glassos-toggle-widgets.sh" /usr/local/bin/glassos-toggle-widgets
+install -Dm0755 "${SCRIPT_DIR}/glassos-launcher.py" /usr/local/bin/glassos-launcher
+install -Dm0755 "${SCRIPT_DIR}/glassos-open-drawer.sh" /usr/local/bin/glassos-open-drawer
+install -Dm0755 "${SCRIPT_DIR}/glassos-open-app-center.sh" /usr/local/bin/glassos-open-app-center
+install -Dm0755 "${SCRIPT_DIR}/glassos-start-dock.sh" /usr/local/bin/glassos-start-dock
+install -Dm0755 "${SCRIPT_DIR}/glassos-dock-item.py" /usr/local/bin/glassos-dock-item
+install -Dm0755 "${SCRIPT_DIR}/glassos-workspace-status.py" /usr/local/bin/glassos-workspace-status
+install -Dm0755 "${SCRIPT_DIR}/glassos-mode-status.sh" /usr/local/bin/glassos-mode-status
+install -Dm0755 "${SCRIPT_DIR}/glassos-music-status.sh" /usr/local/bin/glassos-music-status
+install -Dm0755 "${SCRIPT_DIR}/glassos-apply-session-theme.sh" /usr/local/bin/glassos-apply-session-theme
+install -Dm0755 "${SCRIPT_DIR}/glassos-session-bootstrap.sh" /usr/local/bin/glassos-session-bootstrap
+install -Dm0755 "${SCRIPT_DIR}/glassos-control-center.sh" /usr/local/bin/glassos-control-center
+install -Dm0755 "${SCRIPT_DIR}/glassos-power-menu.sh" /usr/local/bin/glassos-power-menu
+install -d -m0755 /etc/xdg/waybar /etc/xdg/swaync
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-config.jsonc" /etc/xdg/waybar/glassos-config.jsonc
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-style.css" /etc/xdg/waybar/glassos-style.css
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-dock.jsonc" /etc/xdg/waybar/glassos-dock.jsonc
+install -Dm0644 "${SCRIPT_DIR}/assets/waybar/glassos-dock.css" /etc/xdg/waybar/glassos-dock.css
+install -Dm0644 "${SCRIPT_DIR}/assets/swaync/config.json" /etc/xdg/swaync/config.json
+install -Dm0644 "${SCRIPT_DIR}/assets/swaync/style.css" /etc/xdg/swaync/style.css
 
 install -Dm0644 /dev/stdin /usr/share/applications/nextstep-customize.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=NextStep Control Center
 Comment=Personalize appearance, input, apps, power, updates, and security
-Exec=nextstep-customize
+Exec=/usr/local/bin/glassos-control-center
 Icon=preferences-system
 Categories=Settings;
 Keywords=Customize;Theme;Display;Mouse;Touchpad;Power;Android;Security;
@@ -162,6 +189,30 @@ Icon=phone
 Categories=Utility;
 Terminal=false
 EOF
+install -Dm0644 /dev/stdin /usr/share/applications/nextstep-local-ai.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=NextStep AI
+Comment=Use local models or an optional cloud AI provider
+Exec=/usr/local/bin/nextstep-local-ai
+Icon=nextstep-ai
+Categories=Utility;Education;
+Keywords=AI;Chat;Local;Private;Ollama;
+Terminal=false
+StartupNotify=true
+EOF
+install -Dm0644 /dev/stdin /usr/share/applications/nextstep-live-wallpaper.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Live Wallpaper
+Comment=Choose an animated NASA desktop background
+Exec=/usr/local/bin/nextstep-live-wallpaper --picker
+Icon=preferences-desktop-wallpaper
+Categories=Settings;DesktopSettings;
+Keywords=Wallpaper;Live;Animated;Background;
+Terminal=false
+StartupNotify=true
+EOF
 install -Dm0644 /dev/stdin /etc/xdg/autostart/nextstep-first-login.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
@@ -175,7 +226,7 @@ EOF
 echo "==> Creating an icon-first desktop layout"
 /usr/local/sbin/nextstep-desktop-layout
 
-echo "==> Applying the glossy light desktop defaults"
+echo "==> Applying the dark dashboard desktop defaults"
 WHITESUR_VENDOR="${SCRIPT_DIR}/vendor/WhiteSur-gtk-theme"
 if [[ -d "${WHITESUR_VENDOR}" ]]; then
   install -d -m0755 /usr/share/themes /usr/share/licenses/nextstep-whitesur
@@ -189,12 +240,25 @@ if [[ -d "${WHITESUR_VENDOR}" ]]; then
 fi
 install -Dm0644 "${SCRIPT_DIR}/zz-nextstep-cinnamon.gschema.override" \
   /usr/share/glib-2.0/schemas/zz-nextstep-cinnamon.gschema.override
+if [[ -d "${SCRIPT_DIR}/assets/icons" ]]; then
+  install -d -m0755 /usr/share/icons/hicolor/scalable/apps
+  install -m0644 "${SCRIPT_DIR}/assets/icons/"*.svg \
+    /usr/share/icons/hicolor/scalable/apps/
+fi
 if command -v glib-compile-schemas >/dev/null 2>&1; then
   glib-compile-schemas /usr/share/glib-2.0/schemas
 fi
+install -d -m0755 /etc/xdg/conky/nextstep /etc/skel/.config/conky/nextstep
+install -m0644 "${SCRIPT_DIR}/assets/conky/"*.conf /etc/xdg/conky/nextstep/
+install -m0644 "${SCRIPT_DIR}/assets/conky/"*.conf /etc/skel/.config/conky/nextstep/
+install -d -m0755 /usr/share/nextstep/live-wallpapers /usr/share/doc/nextstep-os
+install -m0644 "${SCRIPT_DIR}/assets/live-wallpapers/"* /usr/share/nextstep/live-wallpapers/
+install -Dm0644 "${SCRIPT_DIR}/NASA-LIVE-WALLPAPERS.txt" \
+  /usr/share/doc/nextstep-os/NASA-LIVE-WALLPAPERS.txt
 for wallpaper in \
   nextstep-light-desktop.svg \
-  nextstep-glass-desktop.svg; do
+  nextstep-glass-desktop.svg \
+  nextstep-night-desktop.svg; do
   if [[ -f "${SCRIPT_DIR}/assets/${wallpaper}" ]]; then
     install -Dm0644 "${SCRIPT_DIR}/assets/${wallpaper}" \
       "/usr/share/backgrounds/nextstep/${wallpaper}"
@@ -213,38 +277,55 @@ X-GNOME-Autostart-enabled=true
 Terminal=false
 NoDisplay=true
 EOF
-
-echo "==> Configuring system-wide fastfetch and shell integration"
-install -Dm0644 "${SCRIPT_DIR}/assets/fastfetch-config.jsonc" \
-  /etc/fastfetch/config.jsonc
-if ! grep -q "fastfetch" /etc/bash.bashrc 2>/dev/null; then
-  echo '[[ $- == *i* ]] && fastfetch' >> /etc/bash.bashrc
-fi
-
-echo "==> Configuring Spotlight-like launcher (Albert) and autostart"
-install -Dm0644 "${SCRIPT_DIR}/assets/albert.conf" \
-  /etc/skel/.config/albert/albert.conf
-install -Dm0644 /dev/stdin /etc/xdg/autostart/albert.desktop <<'EOF'
+install -Dm0644 /dev/stdin /etc/xdg/autostart/nextstep-widgets.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Albert Launcher
-Comment=Spotlight-like keyboard launcher
-Exec=albert &
+Name=NextStep Widgets
+Comment=Start the desktop dashboard widgets
+Exec=/usr/local/bin/nextstep-widgets
 OnlyShowIn=X-Cinnamon;
 X-GNOME-Autostart-enabled=true
 Terminal=false
 NoDisplay=true
 EOF
-install -Dm0644 /dev/stdin /etc/skel/.config/autostart/albert.desktop <<'EOF'
+install -Dm0644 /dev/stdin /etc/xdg/autostart/nextstep-live-wallpaper.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Albert Launcher
-Comment=Spotlight-like keyboard launcher
-Exec=albert &
+Name=NextStep Live Wallpaper
+Comment=Start the animated desktop background
+Exec=/usr/local/bin/nextstep-live-wallpaper --run
 OnlyShowIn=X-Cinnamon;
 X-GNOME-Autostart-enabled=true
 Terminal=false
 NoDisplay=true
+EOF
+
+echo "==> Configuring system-wide fastfetch and shell integration"
+install -Dm0644 "${SCRIPT_DIR}/assets/fastfetch-config.jsonc" \
+  /etc/fastfetch/config.jsonc
+if ! grep -q "fastfetch" /etc/bash.bashrc 2>/dev/null; then
+  cat >> /etc/bash.bashrc <<'EOF'
+if [[ $- == *i* && -t 1 && "${TERM:-dumb}" != dumb ]] && command -v fastfetch >/dev/null 2>&1; then
+  fastfetch
+fi
+EOF
+fi
+
+echo "==> Configuring the lightweight Spotlight-style application search"
+install -Dm0644 "${SCRIPT_DIR}/assets/rofi-config.rasi" \
+  /etc/rofi/config.rasi
+install -Dm0644 "${SCRIPT_DIR}/assets/nextstep-spotlight.rasi" \
+  /usr/share/rofi/themes/nextstep-spotlight.rasi
+install -Dm0644 /dev/stdin /usr/share/applications/nextstep-search.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Search
+Comment=Find applications, commands, and open windows
+Exec=rofi -show drun
+Icon=system-search
+Categories=Utility;
+Keywords=Search;Applications;Commands;Windows;
+Terminal=false
 EOF
 
 

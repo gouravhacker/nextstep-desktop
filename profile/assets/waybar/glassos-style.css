@@ -1,0 +1,78 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "Inter", "Noto Sans";
+  font-size: 12px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: #eef4ff;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  margin: 0 8px;
+}
+
+#custom-status,
+#custom-logo,
+#custom-workspace,
+#custom-mode,
+#network,
+#pulseaudio,
+#backlight,
+#battery,
+#cpu,
+#memory,
+#custom-notifications,
+#clock,
+#custom-control,
+#custom-power,
+#window {
+  background: rgba(11, 18, 30, 0.82);
+  border: 1px solid rgba(104, 193, 255, 0.18);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+  color: #eef4ff;
+  margin: 0 4px;
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+
+#custom-status {
+  color: #7ff3cf;
+  font-weight: 700;
+}
+
+#custom-logo {
+  color: #86e1ff;
+  font-weight: 700;
+}
+
+#custom-workspace {
+  color: #b6c9f1;
+}
+
+#custom-mode.performance,
+#custom-mode.gaming {
+  color: #ffb06e;
+}
+
+#custom-mode.battery {
+  color: #f4da7a;
+}
+
+#custom-notifications,
+#battery.warning {
+  color: #ffc56c;
+}
+
+#custom-control {
+  color: #97baff;
+}
+
+#custom-power {
+  color: #ff8e77;
+}

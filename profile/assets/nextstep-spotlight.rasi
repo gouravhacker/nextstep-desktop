@@ -1,0 +1,91 @@
+* {
+    background: #0c1321ee;
+    background-alt: #162238d8;
+    foreground: #eef4ff;
+    foreground-alt: #b7c4dc;
+    border-color: #5fd5ff44;
+    selected-background: #355da8dd;
+    selected-foreground: #ffffffff;
+    urgent-background: #703040aa;
+    urgent-foreground: #fff2f5;
+}
+
+window {
+    width: 60%;
+    location: center;
+    anchor: center;
+    border: 1px;
+    border-radius: 22px;
+    padding: 18px;
+    background-color: @background;
+}
+
+mainbox {
+    spacing: 12px;
+    background-color: transparent;
+}
+
+inputbar {
+    padding: 14px 16px;
+    spacing: 10px;
+    border: 1px;
+    border-radius: 18px;
+    border-color: @border-color;
+    background-color: @background-alt;
+}
+
+prompt,
+entry,
+case-indicator {
+    text-color: @foreground;
+    background-color: transparent;
+}
+
+message {
+    padding: 10px 14px;
+    margin: 4px 0 10px 0;
+    border-radius: 16px;
+    border: 1px;
+    border-color: @border-color;
+    background-color: @background-alt;
+}
+
+textbox {
+    text-color: @foreground-alt;
+    background-color: transparent;
+}
+
+listview {
+    lines: 12;
+    columns: 1;
+    spacing: 8px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 12px;
+    border-radius: 16px;
+    background-color: transparent;
+}
+
+element normal.normal {
+    background-color: @background-alt;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @selected-background;
+    text-color: @selected-foreground;
+}
+
+element-icon {
+    size: 28px;
+    background-color: transparent;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    background-color: transparent;
+}
